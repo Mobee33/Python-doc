@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — Brief Tour of the Standard Library, Part II</title>
+
+<!-- Robust Script Loading for Skulpt -->
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" type="text/javascript"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Reset and Base Variables */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+
+/* Cover Section */
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+
+/* Typography and Structure */
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+
+/* Summaries */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-list{list-style:none}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.finding-item:last-child{border:none;padding-bottom:0}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.concept-list{list-style:none}
+.ci{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.55;align-items:flex-start}
+.ci:last-child{border:none;padding-bottom:0}
+.ci-num{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;margin-top:3px}
+
+/* Vulnerability/Concept Headers - RESTORED CSS */
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden;margin-bottom:48px}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.gotcha{background:var(--c-amber)}
+.vuln-stripe.pattern{background:var(--c-green)}
+.vuln-stripe.advanced{background:var(--c-teal)}
+.vuln-stripe.exercise{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.vh-row{display:flex;justify-content:space-between;align-items:flex-end}
+.vh-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vtag{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.vtag.b{color:var(--c-blue)}.vtag.t{color:var(--c-teal)}.vtag.g{color:var(--c-green)}.vtag.a{color:var(--c-amber)}.vtag.n{color:var(--ink4)}
+.vtag-sep{color:var(--rule);font-family:var(--f-mono)}
+.cvss-box{text-align:right;flex-shrink:0}
+.cvss-val{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.cvss-val.b{color:var(--c-blue)}.cvss-val.t{color:var(--c-teal)}.cvss-val.a{color:var(--c-amber)}
+.cvss-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-top:4px}
+
+/* Impact and Context Blocks */
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.ic-val.b{color:var(--c-blue)}.ic-val.t{color:var(--c-teal)}.ic-val.g{color:var(--c-green)}.ic-val.a{color:var(--c-amber)}.ic-val.r{color:var(--c-red)}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.plain-body strong{color:var(--ink);font-weight:600}
+.plain-body code{font-family:var(--f-mono);font-size:13px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+
+/* Diagrams */
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+
+/* Code Breakdown Sections */
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-block-label{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;margin-top:16px}
+.code-block-label:first-of-type{margin-top:0}
+.code-col-verdict{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.code-col-verdict.note{color:var(--c-blue)}.code-col-verdict.bad{color:var(--c-red)}.code-col-verdict.good{color:var(--c-green)}
+.code-col-verdict.gotcha{color:var(--c-amber)}
+.code-col-verdict.advanced{color:var(--c-teal)}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.code-wrap{overflow:hidden;border:1px solid var(--rule)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .kw{color:#e07878}pre .fn{color:#79b5d4}pre .str{color:#99c5a0}pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+
+/* Interactive Exercise Styles */
+.ex-workspace{display:none;padding:32px 36px;background:var(--paper2);border-top:1px solid var(--rule)}
+.ex-workspace.active{display:block}
+.ex-editor{width:100%;height:160px;background:#1a1f2e;color:#fff;font-family:var(--f-mono);padding:16px;border:none;border-radius:4px;margin-bottom:12px;outline:none;resize:vertical}
+.ex-controls{display:flex;gap:12px}
+.ex-btn{padding:10px 20px;border:none;border-radius:4px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.ex-btn.run{background:var(--c-blue);color:#fff}
+.ex-btn.check{background:var(--c-green);color:#fff}
+.ex-btn.start{background:var(--ink);color:#fff;margin-top:20px}
+.ex-output{margin-top:16px;padding:12px;background:#fff;border:1px solid var(--rule);font-family:var(--f-mono);font-size:12px;min-height:40px;white-space:pre-wrap;color:var(--ink2)}
+.feedback{margin-top:12px;font-size:13px;font-weight:600;font-family:var(--f-body)}
+.feedback.success{color:var(--c-green)}.feedback.fail{color:var(--c-red)}
+
+.ex-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-family:var(--f-mono);text-transform:uppercase;margin-bottom:8px}
+.ex-tag.easy{background:var(--c-green);color:#fff}
+.ex-tag.medium{background:var(--c-amber);color:#fff}
+.ex-tag.hard{background:var(--c-red);color:#fff}
+
+/* Remediation Table */
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+
+/* Footer */
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+@media(max-width:900px){
+  .page,.cover{padding:0 28px}
+  .summary-grid,.code-section,.two-context{grid-template-columns:1fr}
+  .code-col-side,.ctx-col{border-right:none;border-bottom:1px solid var(--paper2)}
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 11</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">Brief Tour of the Standard<br>Library — Part II</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">An exhaustive breakdown detailing Python's advanced built-in modules. This report explains the mechanisms required for professional software architecture, including protected text substitution, diagnostic event recording, asynchronous hardware processing, and exact decimal arithmetic.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">5</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Advanced</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">25 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>logging_setup.py</span>
+    <span>threads.py</span>
+    <span>decimal_math.py</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>Advanced standard library modules for professional applications.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">Globality Context</div>
+      <div class="plain-body">
+        Enterprise-grade software requires robust architectural components to ensure stability and accuracy. This report details the <code>string.Template</code> class, which mitigates crash risks when processing dynamic user input. It examines the <code>logging</code> module, which establishes a systematic protocol for permanently recording diagnostic events instead of relying on ephemeral print statements. It details the <code>threading</code> module, which commands the operating system to process multiple logical sequences concurrently. Finally, it addresses the fundamental flaws of hardware-level floating-point mathematics, introducing the <code>decimal</code> module to execute arithmetic with absolute precision.
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Core Terminology</div>
+      <ul style="list-style:none">
+        <li class="finding-item"><div class="fi-tag b">Thread</div><div class="fi-rule"></div><div>An independent processing path allocated by the operating system. Multiple threads enable a single program to execute distinct logic sequences simultaneously.</div></li>
+        <li class="finding-item"><div class="fi-tag t">Log Level</div><div class="fi-rule"></div><div>A numerical priority threshold (such as DEBUG, INFO, WARNING). The interpreter evaluates this threshold to determine whether to record a specific system event or discard it entirely.</div></li>
+        <li class="finding-item"><div class="fi-tag g">Deque</div><div class="fi-rule"></div><div>A double-ended queue data structure. The interpreter optimizes this specific collection to permit instantaneous additions and removals from both the extreme front and extreme back.</div></li>
+        <li class="finding-item"><div class="fi-tag a">Floating Point</div><div class="fi-rule"></div><div>The default hardware protocol for storing fractional numbers in binary (base-2). This binary conversion frequently produces microscopic mathematical inaccuracies.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">Professional tools intercept errors during formatting, record background events systematically, and bypass hardware-level mathematical rounding flaws.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>Templating</h2>
+      <p>Executing secure string substitution for external users.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · OUTPUT · TEMPLATES</div>
+      <div class="vh-title">Provide a simplified, structurally secure syntax for dynamic text formatting.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">string</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Template</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Module</div><div class="ic-val" style="color:var(--c-blue)">string</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Class</div><div class="ic-val" style="color:var(--c-teal)">Template</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Placeholder Syntax</div><div class="ic-val" style="color:var(--c-green)">$var or ${var}</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Safe Substitution</div><div class="ic-val" style="color:var(--c-red)">safe_substitute()</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Developers utilize f-strings or the <code>.format()</code> method internally. However, exposing these complex architectural mechanisms to end-users (for instance, allowing a user to generate a mass email template) introduces severe structural risks. The <code>string</code> module supplies the <code>Template</code> class to mitigate these risks. This class processes a simplified syntax utilizing the <code>$</code> character exclusively. Furthermore, it incorporates the <code>safe_substitute()</code> method. If a user dictates a template containing a variable that the application memory lacks, a standard format method triggers a fatal <code>KeyError</code>. The <code>safe_substitute()</code> method intercepts this failure mechanically, preserves the raw placeholder text, and prevents the software from crashing.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Template Operations</div>
+        <div class="code-col-filepath">formatting.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Preventing substitution crashes</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">from string import Template</span>
+
+<span class="cmt"># Creating a template. Note the $ syntax and the $$ escape for a literal $.</span>
+t = Template('${village}folk send $$10 to $cause.')
+
+<span class="cmt"># Standard substitution</span>
+result = t.substitute(village='Nottingham', cause='the ditch fund')
+print(result)
+<span class="cmt"># Output: Nottinghamfolk send $10 to the ditch fund.</span>
+
+<span class="cmt"># Missing data handling</span>
+<span class="hl-g">bad_t = Template('Return the $item to $owner.')</span>
+data = dict(item='unladen swallow')
+
+<span class="hl-a"># bad_t.substitute(data)  <-- This would raise a KeyError: 'owner'</span>
+
+<span class="hl-t">safe_result = bad_t.safe_substitute(data)</span>
+print(safe_result)
+<span class="cmt"># Output: Return the unladen swallow to $owner.</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>formatting.py</code>, the developer imports the <code>Template</code> blueprint from the standard <code>string</code> module.<br><br>
+          The developer instantiates the object <code>t</code>. The syntax <code>${village}</code> utilizes braces to demarcate the exact boundary of the variable name from the immediately trailing string characters "folk". The syntax <code>$$</code> instructs the interpreter to bypass substitution and print a literal dollar sign physical character. The syntax <code>$cause</code> operates as a standard placeholder.<br><br>
+          The instruction <code>t.substitute()</code> commands the interpreter to execute the internal mapping sequence. Because the developer provided all requisite keyword arguments, the interpreter populates the template successfully.<br><br>
+          In the secondary scenario, the developer instantiates <code>bad_t</code>. This template mandates two variables: <code>item</code> and <code>owner</code>. The developer constructs a dictionary named <code>data</code> supplying exclusively the <code>item</code> key.<br><br>
+          Executing the standard <code>.substitute(data)</code> method forces the interpreter to search the dictionary for the <code>owner</code> key. Upon failing to locate it, the interpreter instantiates a fatal <code>KeyError</code> object. To circumvent this, the developer invokes <code>.safe_substitute(data)</code>. The interpreter executes the identical mapping sequence, recognizes the missing key data, intercepts the impending Exception mechanically, and leaves the literal text sequence <code>$owner</code> untouched within the final string.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>Logging</h2>
+      <p>Recording persistent application events systematically.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · DIAGNOSTICS · LOGGING</div>
+      <div class="vh-title">Implement a standardized architecture to record diagnostic events permanently.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">logging</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Levels</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Developers utilize the <code>print()</code> function to verify logic within elementary scripts. However, enterprise software requires a persistent, strictly configurable ledger of operational events. The <code>logging</code> module satisfies this architectural necessity. The module categorizes every transmitted message by a numerical priority threshold (DEBUG, INFO, WARNING, ERROR, CRITICAL). The Python interpreter evaluates these thresholds globally. By default, the interpreter completely suppresses low-priority messages (DEBUG and INFO) from memory, processing and transmitting exclusively messages rated WARNING or higher into the standard error stream.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Logging Flow</div>
+      <div class="diag-caption">The logging module filters messages based on their priority level before allocating memory to construct the final output string.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow1" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Log Generation</div>
+        <div class="code-col-filepath">logging_setup.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Categorizing output</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">import logging</span>
+
+<span class="cmt"># These are suppressed by default</span>
+logging.debug('Debugging information')
+logging.info('Informational message')
+
+<span class="cmt"># These are output by default</span>
+<span class="hl-t">logging.warning('Warning: config file %s not found', 'server.conf')</span>
+<span class="hl-a">logging.error('Error occurred')</span>
+<span class="hl-a">logging.critical('Critical error -- shutting down')</span>
+
+<span class="cmt"># Output:</span>
+<span class="cmt"># WARNING:root:Warning: config file server.conf not found</span>
+<span class="cmt"># ERROR:root:Error occurred</span>
+<span class="cmt"># CRITICAL:root:Critical error -- shutting down</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>logging_setup.py</code>, the developer executes <code>import logging</code>. Upon initialization, the module instantiates a default structural logger (designated internally as 'root') and assigns it a baseline operational threshold equivalent to the WARNING level.<br><br>
+          The developer executes <code>logging.debug()</code> and <code>logging.info()</code>. The interpreter evaluates the priority integer of these specific commands against the active 'root' threshold. Because the command values reside below the threshold, the interpreter executes a null operation. It silently discards the strings, conserving processing power and memory. This architecture permits developers to embed thousands of diagnostic markers throughout the software without impacting production performance.<br><br>
+          The developer executes <code>logging.warning()</code>, <code>logging.error()</code>, and <code>logging.critical()</code>. The interpreter calculates that these instructions meet or exceed the active threshold. It authorizes formatting. Notice the warning instruction accepts a string containing the legacy <code>%s</code> placeholder and a supplementary argument. The interpreter securely injects the argument into the placeholder, prepends the severity classification and logger designation, and transmits the finalized string to the terminal's standard error stream.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s03">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>Multi-threading</h2>
+      <p>Executing logic sequences simultaneously.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe advanced"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-003 · ARCHITECTURE · CONCURRENCY</div>
+      <div class="vh-title">Decouple non-sequential tasks to sustain application responsiveness.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag t">Advanced</span><span class="vtag-sep">/</span>
+          <span class="vtag n">threading</span><span class="vtag-sep">/</span>
+          <span class="vtag n">concurrency</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Advanced</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The Python interpreter evaluates code sequentially. It mandates the absolute completion of the current instruction prior to assessing the subsequent instruction. If a specific instruction dictates a prolonged operational delay—such as compressing a vast directory or extracting data from an external network—the entire application freezes, halting all user interaction. The <code>threading</code> module resolves this architectural bottleneck. The developer commands the operating system to allocate a completely independent processing sequence (a Thread). The interpreter dispatches the prolonged task into this isolated Thread, permitting the primary sequence to advance immediately.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Background Execution</div>
+        <div class="code-col-filepath">threads.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Asynchronous behavior</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">import threading</span>, zipfile
+
+<span class="cmt"># Create a custom Thread class</span>
+class AsyncZip(threading.Thread):
+    def __init__(self, infile, outfile):
+        threading.Thread.__init__(self)
+        self.infile = infile
+        self.outfile = outfile
+
+    <span class="cmt"># The run method is what executes in the background</span>
+<span class="hl-t">    def run(self):</span>
+        f = zipfile.ZipFile(self.outfile, 'w', zipfile.ZIP_DEFLATED)
+        f.write(self.infile)
+        f.close()
+        print('Finished background zip of:', self.infile)
+
+<span class="cmt"># 1. Create the thread object</span>
+<span class="hl-g">background = AsyncZip('mydata.txt', 'myarchive.zip')</span>
+
+<span class="cmt"># 2. Tell it to begin processing in the background</span>
+<span class="hl-g">background.start()</span>
+
+<span class="cmt"># 3. This prints immediately, while the zip is still working</span>
+print('The main program continues to run in foreground.')
+
+<span class="cmt"># 4. Force the main program to wait here until the thread finishes</span>
+<span class="hl-a">background.join()</span>
+print('Main program waited until background was done.')</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>threads.py</code>, the developer defines a custom class named <code>AsyncZip</code>. The developer executes Inheritance, commanding the interpreter to copy the internal mechanics of the standard <code>threading.Thread</code> blueprint into the custom class. This architectural decision equips the custom object with the native capacity to communicate with the operating system's concurrency scheduler.<br><br>
+          The developer defines the <code>run()</code> method. The threading architecture dictates this exact nomenclature. The interpreter restricts the execution of this specific method exclusively to the secondary background sequence.<br><br>
+          The instruction <code>background = AsyncZip(...)</code> allocates the custom Thread object into the primary memory space.<br><br>
+          The instruction <code>background.start()</code> invokes the critical operational trigger. The interpreter transmits a request to the operating system to spin up a new concurrent process. The operating system initiates the new sequence, and the interpreter immediately begins processing the <code>run()</code> method within that isolated sequence.<br><br>
+          Crucially, the primary execution sequence does not wait. The interpreter immediately evaluates the subsequent instruction, outputting the "foreground" string to the terminal while the secondary sequence continues compressing the file simultaneously.<br><br>
+          The instruction <code>background.join()</code> establishes a physical architectural blockade. It commands the primary execution sequence to freeze entirely. The primary sequence remains dormant until the secondary sequence completes the <code>run()</code> logic and broadcasts a termination signal. Upon receiving the signal, the interpreter unfreezes the primary sequence and evaluates the final print instruction.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s04">
+  <div class="sec-label">
+    <div class="sec-num">04</div>
+    <div class="sec-text">
+      <h2>Decimal Floating Point Arithmetic</h2>
+      <p>Executing precise mathematics without binary drift.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-004 · DATA · DECIMAL</div>
+      <div class="vh-title">Perform exact mathematical calculations required for financial architecture.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">decimal</span><span class="vtag-sep">/</span>
+          <span class="vtag n">precision</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Default Type</div><div class="ic-val" style="color:var(--c-red)">float (Binary math)</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Precision Type</div><div class="ic-val" style="color:var(--c-blue)">Decimal class</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Initialization</div><div class="ic-val" style="color:var(--c-teal)">From a String</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Primary Use</div><div class="ic-val" style="color:var(--c-green)">Financial logic</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The default hardware methodology for storing fractional decimals utilizes the <code>float</code> data type. The hardware forces these base-10 decimals into base-2 (binary) fractions. Because numerous base-10 values cannot map perfectly to base-2 memory allocations, the hardware introduces microscopic, continuous rounding errors during translation. When the interpreter executes basic arithmetic, these invisible errors accumulate and contaminate the final calculation. The Python <code>decimal</code> module provides a specialized <code>Decimal</code> object. This object evaluates the numbers purely as base-10 sequences, emulating exact human mathematics and bypassing the flawed hardware translation entirely.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Float vs Decimal Flow</div>
+      <div class="diag-caption">Standard hardware floats introduce binary rounding errors. The software-level Decimal module preserves perfect human accuracy.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow2" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Exact Arithmetic</div>
+        <div class="code-col-filepath">decimal_math.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Preventing binary errors</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">from decimal import Decimal</span>
+
+<span class="cmt"># Standard binary float multiplication</span>
+<span class="hl-a">result_float = round(.70 * 1.05, 2)</span>
+print(result_float)
+<span class="cmt"># Output: 0.73 (Incorrectly rounded down due to binary imprecision)</span>
+
+<span class="cmt"># Exact Decimal arithmetic</span>
+<span class="hl-g">result_decimal = round(Decimal('0.70') * Decimal('1.05'), 2)</span>
+print(result_decimal)
+<span class="cmt"># Output: 0.74 (Correctly rounded up)</span>
+
+<span class="cmt"># Decimal modulo preserves precision exactly</span>
+<span class="hl-t">exact_mod = Decimal('1.00') % Decimal('.10')</span>
+print(exact_mod)
+<span class="cmt"># Output: 0.00</span>
+
+<span class="hl-a">float_mod = 1.00 % 0.10</span>
+print(float_mod)
+<span class="cmt"># Output: 0.09999999999999995 (The binary error exposed)</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>decimal_math.py</code>, the developer extracts the <code>Decimal</code> Class blueprint into the primary Namespace.<br><br>
+          The instruction <code>round(.70 * 1.05, 2)</code> utilizes standard <code>float</code> numerical values. The computer translates these values into base-2 memory blocks. It calculates the binary product, which evaluates to a fraction microscopically smaller than the true base-10 value of 0.735. Consequently, when the <code>round()</code> function evaluates the product to truncate the tail, it registers a value below the mathematical midpoint. It forces the rounding trajectory downward, outputting an inaccurate <code>0.73</code>. Within financial architecture, this hardware drift destroys fiscal integrity.<br><br>
+          The instruction <code>Decimal('0.70') * Decimal('1.05')</code> implements the precision architecture. The developer explicitly transmits the numbers encoded as textual strings (enclosed in quotation marks). This structural mandate prevents the Python interpreter from executing the preliminary hardware translation into a binary float. The <code>Decimal</code> object ingests the raw characters and executes software-level base-10 mathematics. The algorithm determines the product equates flawlessly to 0.735. The <code>round()</code> function identifies the true midpoint and rounds the sequence upward, outputting the mathematically perfect <code>0.74</code>.<br><br>
+          The modulo operator <code>%</code> isolates the remainder of a division equation. Dividing exactly 1.00 by 0.10 leaves zero remainder. The <code>Decimal</code> architecture outputs a pristine <code>0.00</code>. Executing the identical logical sequence using native hardware floats outputs <code>0.09999999999999995</code>, exposing the catastrophic binary degradation visibly.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<!-- Practical Exercises Section -->
+<div class="section-block" id="s_ex">
+  <div class="sec-label">
+    <div class="sec-num">05</div>
+    <div class="sec-text">
+      <h2>Practical Exercises</h2>
+      <p>Interactive tasks to verify your comprehension of the standard toolkit.</p>
+    </div>
+  </div>
+
+  <!-- EASY -->
+  <div class="vuln" id="ex1">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag easy">Level: Easy</div>
+      <div class="vh-title">Exercise 1: Secure String Templates</div>
+      <div class="plain-body">
+        Task: Import the <code>Template</code> class from the <code>string</code> module. Instantiate a Template object utilizing the string <code>"User $id logged in."</code> and assign it to the variable <code>temp_obj</code>. On the subsequent line, invoke the <code>.substitute()</code> method attached to your object, passing the keyword argument <code>id=404</code>. Assign the output to a variable named <code>log_str</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex1-work')">Open Workspace</button>
+    </div>
+    <div id="ex1-work" class="ex-workspace">
+      <textarea id="ex1-code" class="ex-editor" spellcheck="false"># Import Template, create the object, and execute substitute()</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex1')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx1()">Check Answer</button>
+      </div>
+      <div id="ex1-out" class="ex-output">Output will appear here...</div>
+      <div id="ex1-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="vuln" id="ex2">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag medium">Level: Medium</div>
+      <div class="vh-title">Exercise 2: Diagnostic Event Recording</div>
+      <div class="plain-body">
+        Task: Import the <code>logging</code> module. To record an event that surpasses the default operational threshold, invoke the <code>logging.warning()</code> function. Transmit the exact text string <code>"Memory low"</code> as the argument. The testing engine will capture the standard error stream to verify the output formatting.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex2-work')">Open Workspace</button>
+    </div>
+    <div id="ex2-work" class="ex-workspace">
+      <textarea id="ex2-code" class="ex-editor" spellcheck="false"># Import logging and transmit the warning</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex2')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx2()">Check Answer</button>
+      </div>
+      <div id="ex2-out" class="ex-output">Output will appear here...</div>
+      <div id="ex2-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- HARD -->
+  <div class="vuln" id="ex3">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag hard">Level: Hard</div>
+      <div class="vh-title">Exercise 3: Safe Substitution Protocols</div>
+      <div class="plain-body">
+        Task: The user has submitted a flawed dictionary: <code>user_data = {'name': 'Alice'}</code>. Import the <code>Template</code> class. Create a template object utilizing the string <code>"Name: $name, Age: $age"</code>. Attempting a standard substitution will trigger a fatal KeyError because the <code>age</code> key is missing. Instead, invoke the <code>.safe_substitute()</code> method, transmitting the <code>user_data</code> dictionary. Assign the resulting text sequence to the variable <code>final_text</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex3-work')">Open Workspace</button>
+    </div>
+    <div id="ex3-work" class="ex-workspace">
+      <textarea id="ex3-code" class="ex-editor" spellcheck="false"># Define user_data, construct the Template, and execute safe substitution</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex3')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx3()">Check Answer</button>
+      </div>
+      <div id="ex3-out" class="ex-output">Output will appear here...</div>
+      <div id="ex3-feedback" class="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">string.Template</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>string module</code></td>
+          <td>The developer executes <code>safe_substitute()</code> to format text dynamically without crashing when the dictionary lacks specific variables.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Application Logging</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>logging module</code></td>
+          <td>The developer invokes <code>logging.warning()</code> or <code>.error()</code> to transmit categorized diagnostic text to the permanent error stream.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Multi-threading</td>
+          <td><span class="type-pill t">Advanced</span></td>
+          <td><code>threading module</code></td>
+          <td>The developer executes Inheritance on <code>threading.Thread</code> and defines a <code>run()</code> method to compel the operating system to process logic simultaneously.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed on"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Decimal Arithmetic</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>decimal module</code></td>
+          <td>The developer instantiates <code>Decimal('1.0')</code> utilizing a string character sequence to bypass the hardware's flawed binary float conversion logic.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed on"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>Brief Tour of the Standard Library — Part II</div>
+      <div>4 concepts · Chapter 11</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Documentation</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script type="text/javascript">
+// Diagram Rendering Logic
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538',
+  arrowRight:'\uf061', clockRotate:'\uf1da', alertTriangle:'\uf071',
+  network:'\uf6ff'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a', RED='#b83226';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.code, label: 'Standard Code' },
+    { icon: FA.plug, label: 'Advanced Module' },
+    { icon: FA.shieldCheck, label: 'Robust Operation', alert: true }
+  ]},
+  flow1: { color: GREEN, steps: [
+    { icon: FA.fileCode, label: 'Generate Log' },
+    { icon: FA.filter, label: 'Filter Priority' },
+    { icon: FA.server, label: 'Write Record', alert: true }
+  ]},
+  flow2: { color: TEAL, steps: [
+    { icon: FA.memory, label: 'Decimal Object' },
+    { icon: FA.cog, label: 'Perform Math' },
+    { icon: FA.circleCheck, label: 'Exact Precision', alert: true }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+
+// ==========================================
+// INTERACTIVE EXERCISE ENGINE
+// ==========================================
+
+const exerciseStates = {
+    'ex1': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex2': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex3': { output: '', namespace: {}, executed: false, errorStr: '' }
+};
+
+function toggleEx(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+    }
+    return Sk.builtinFiles["files"][x];
+}
+
+function runEx(id) {
+    var code = document.getElementById(id + "-code").value;
+    var outDiv = document.getElementById(id + "-out");
+    outDiv.innerHTML = '';
+    
+    exerciseStates[id].output = "";
+    exerciseStates[id].namespace = {};
+    exerciseStates[id].executed = true;
+    exerciseStates[id].errorStr = "";
+    
+    Sk.configure({
+        output: function(text) { 
+            exerciseStates[id].output += text;
+            outDiv.innerHTML += text; 
+        },
+        read: builtinRead,
+        __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(module) {
+        exerciseStates[id].namespace = module.$d;
+    }).catch(function(err) {
+        exerciseStates[id].errorStr = err.toString();
+        outDiv.innerHTML = "<span style='color:var(--c-red)'>" + err.toString() + "</span>";
+    });
+}
+
+// Testing Logic - Exercise 1 (Template standard substitution)
+function checkEx1() {
+    let state = exerciseStates['ex1'];
+    let feed = document.getElementById('ex1-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Verify your syntax and module import.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let logStrVar = state.namespace["log_str"];
+    
+    if (!logStrVar) {
+        feed.innerText = "✗ Incorrect: The variable 'log_str' was not instantiated in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (logStrVar.v === "User 404 logged in.") {
+        feed.innerText = "✓ Correct: The interpreter successfully instantiated the Template and substituted the exact data payload.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The output evaluates to '" + logStrVar.v + "'. Ensure you transmitted id=404 accurately.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 2 (logging module)
+function checkEx2() {
+    let state = exerciseStates['ex2'];
+    let feed = document.getElementById('ex2-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Check your module import.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let outText = state.output.trim();
+    
+    if (outText.includes("WARNING") && outText.includes("Memory low")) {
+        feed.innerText = "✓ Correct: The interpreter evaluated the warning threshold and successfully transmitted the error string.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The standard error stream did not detect the expected warning string. Make sure you executed logging.warning('Memory low').";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 3 (Template safe_substitute)
+function checkEx3() {
+    let state = exerciseStates['ex3'];
+    let feed = document.getElementById('ex3-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". If you see a KeyError, you failed to utilize the .safe_substitute() method.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let finalVar = state.namespace["final_text"];
+    
+    if (!finalVar) {
+        feed.innerText = "✗ Incorrect: The variable 'final_text' was not instantiated.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (finalVar.v === "Name: Alice, Age: $age") {
+        feed.innerText = "✓ Correct: The interpreter intercepted the missing key anomaly mechanically and preserved the raw placeholder.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The output string evaluated to '" + finalVar.v + "'. Check your Dictionary integration.";
+        feed.className = "feedback fail";
+    }
+}
+</script>
+</body>
+</html>

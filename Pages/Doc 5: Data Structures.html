@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — Data Structures</title>
+
+<!-- Robust Script Loading for Skulpt -->
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" type="text/javascript"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-list{list-style:none}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.finding-item:last-child{border:none;padding-bottom:0}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.concept-list{list-style:none}
+.ci{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.55;align-items:flex-start}
+.ci:last-child{border:none;padding-bottom:0}
+.ci-num{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;margin-top:3px}
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.gotcha{background:var(--c-amber)}
+.vuln-stripe.pattern{background:var(--c-green)}
+.vuln-stripe.advanced{background:var(--c-teal)}
+.vuln-stripe.exercise{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.vh-row{display:flex;justify-content:space-between;align-items:flex-end}
+.vh-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vtag{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.vtag.b{color:var(--c-blue)}.vtag.t{color:var(--c-teal)}.vtag.g{color:var(--c-green)}.vtag.a{color:var(--c-amber)}.vtag.n{color:var(--ink4)}
+.vtag-sep{color:var(--rule);font-family:var(--f-mono)}
+.cvss-box{text-align:right;flex-shrink:0}
+.cvss-val{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.cvss-val.b{color:var(--c-blue)}.cvss-val.t{color:var(--c-teal)}.cvss-val.a{color:var(--c-amber)}
+.cvss-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-top:4px}
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.ic-val.b{color:var(--c-blue)}.ic-val.t{color:var(--c-teal)}.ic-val.g{color:var(--c-green)}.ic-val.a{color:var(--c-amber)}.ic-val.r{color:var(--c-red)}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.plain-body strong{color:var(--ink);font-weight:600}
+.plain-body code{font-family:var(--f-mono);font-size:13px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-block-label{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;margin-top:16px}
+.code-block-label:first-of-type{margin-top:0}
+.code-col-verdict{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.code-col-verdict.note{color:var(--c-blue)}.code-col-verdict.bad{color:var(--c-red)}.code-col-verdict.good{color:var(--c-green)}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.code-wrap{overflow:hidden;border:1px solid var(--rule)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .kw{color:#e07878}pre .fn{color:#79b5d4}pre .str{color:#99c5a0}pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+
+/* Interactive Exercise Styles */
+.ex-workspace{display:none;padding:32px 36px;background:var(--paper2);border-top:1px solid var(--rule)}
+.ex-workspace.active{display:block}
+.ex-editor{width:100%;height:160px;background:#1a1f2e;color:#fff;font-family:var(--f-mono);padding:16px;border:none;border-radius:4px;margin-bottom:12px;outline:none;resize:vertical}
+.ex-controls{display:flex;gap:12px}
+.ex-btn{padding:10px 20px;border:none;border-radius:4px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.ex-btn.run{background:var(--c-blue);color:#fff}
+.ex-btn.check{background:var(--c-green);color:#fff}
+.ex-btn.start{background:var(--ink);color:#fff;margin-top:20px}
+.ex-output{margin-top:16px;padding:12px;background:#fff;border:1px solid var(--rule);font-family:var(--f-mono);font-size:12px;min-height:40px;white-space:pre-wrap;color:var(--ink2)}
+.feedback{margin-top:12px;font-size:13px;font-weight:600;font-family:var(--f-body)}
+.feedback.success{color:var(--c-green)}.feedback.fail{color:var(--c-red)}
+
+.ex-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-family:var(--f-mono);text-transform:uppercase;margin-bottom:8px}
+.ex-tag.easy{background:var(--c-green);color:#fff}
+.ex-tag.medium{background:var(--c-amber);color:#fff}
+.ex-tag.hard{background:var(--c-red);color:#fff}
+
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+@media(max-width:900px){
+  .page,.cover{padding:0 28px}
+  .summary-grid,.code-section,.two-context{grid-template-columns:1fr}
+  .code-col-side,.ctx-col{border-right:none;border-bottom:1px solid var(--paper2)}
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 5</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">Data Structures</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">An exhaustive breakdown of Python's built-in memory containers. This report details the mechanisms used to store, sequence, and map data efficiently, along with the correct techniques for retrieving that data.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">6</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Mixed</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">28 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>data_structures.py</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>How Python groups multiple pieces of information together.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">Globality Context</div>
+      <div class="plain-body">
+        A program requires efficient systems to manage large quantities of data simultaneously. A Data Structure represents a specific format for organizing and storing data in the computer's memory. This report covers Advanced Lists, which act as expandable arrays. It covers Tuples, which lock data into fixed, unchangeable sequences. It introduces Sets, which automatically discard duplicate entries. Finally, it details Dictionaries, which abandon numeric indexing entirely and instead map data pairs together using a custom, developer-defined text key.
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Core Terminology</div>
+      <ul style="list-style:none">
+        <li class="finding-item"><div class="fi-tag b">Method</div><div class="fi-rule"></div><div>A function that belongs exclusively to a specific object, allowing that object to modify its own internal data.</div></li>
+        <li class="finding-item"><div class="fi-tag t">Sequence</div><div class="fi-rule"></div><div>A data structure where the computer stores items in a strict chronological order, accessible via numeric positions.</div></li>
+        <li class="finding-item"><div class="fi-tag g">Mapping</div><div class="fi-rule"></div><div>A data structure where the computer stores items via unique keys rather than chronological positions.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">Data structures provide the container for your data, which can then be processed by loops and functions.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>Advanced Lists</h2>
+      <p>Modifying and extracting data in-place.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · COLLECTIONS · LIST-METHODS</div>
+      <div class="vh-title">Manipulate list objects in-place using their built-in methods.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Mutable</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Methods</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Add Item</div><div class="ic-val b">append()</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Remove Item</div><div class="ic-val a">pop(), remove()</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Reorder</div><div class="ic-val g">sort(), reverse()</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Key Behavior</div><div class="ic-val r">In-place modification</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Lists exist as complex objects in memory. They contain internal Methods that execute standard modification tasks. The developer invokes these Methods to insert items, delete items based on mathematical position or exact textual value, and reorganize the sequential order of the entire container. Most List Methods perform In-Place Modification. In-Place Modification dictates that the interpreter overwrites the original container directly in memory, rather than creating a secondary, altered duplicate of the List.
+      </div>
+    </div>
+    
+    <div class="code-section full">
+        <div class="code-col-side">
+            <div class="code-col-kicker">Using List Methods</div>
+            <div class="code-col-filepath">data_structures.py</div>
+            <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Modifying a List's Contents</div>
+
+            <div class="code-block-label">Adding Items</div>
+            <div class="code-wrap"><pre>
+fruits = ['orange', 'apple', 'pear']
+
+<span class="hl-b">fruits.append('banana')</span>
+print(f"After append: {fruits}")
+<span class="cmt"># Output: After append: ['orange', 'apple', 'pear', 'banana']</span>
+
+<span class="hl-g">fruits.extend(['kiwi', 'grape'])</span>
+print(f"After extend: {fruits}")
+<span class="cmt"># Output: After extend: ['orange', 'apple', 'pear', 'banana', 'kiwi', 'grape']</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                In <code>data_structures.py</code>, the user initializes a List containing three strings. <br><br>
+                The instruction <code>fruits.append('banana')</code> commands the interpreter to access the <code>append</code> method of the List object. The interpreter takes the single argument <code>'banana'</code> and attaches it sequentially as the fourth element in the container.<br><br>
+                The instruction <code>fruits.extend(['kiwi', 'grape'])</code> functions differently. The <code>extend</code> method requires a secondary collection as its argument. The interpreter extracts each item from the secondary List individually and attaches them sequentially to the end of the primary <code>fruits</code> List.
+            </div>
+
+            <div class="code-block-label">Removing Items</div>
+            <div class="code-wrap"><pre>
+<span class="cmt"># Continuing with the `fruits` list...</span>
+<span class="hl-a">last_fruit = fruits.pop()</span>
+print(f"Popped item: {last_fruit}")
+<span class="cmt"># Output: Popped item: grape</span>
+print(f"List is now: {fruits}")
+<span class="cmt"># Output: List is now: ['orange', 'apple', 'pear', 'banana', 'kiwi']</span>
+
+<span class="hl-t">fruits.remove('apple')</span>
+print(f"After removing 'apple': {fruits}")
+<span class="cmt"># Output: After removing 'apple': ['orange', 'pear', 'banana', 'kiwi']</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The instruction <code>fruits.pop()</code> executes two concurrent actions. First, the interpreter removes the item located at the absolute end of the sequence. Second, it returns that removed item back to the main program. The user captures the returned string <code>'grape'</code> and binds it to the variable <code>last_fruit</code>.<br><br>
+                The instruction <code>fruits.remove('apple')</code> searches the List based on textual value, rather than numerical position. The interpreter scans the sequence, identifies the first exact match for the string <code>'apple'</code>, and deletes it from memory. The <code>remove</code> method modifies the List in place and returns nothing.
+            </div>
+
+            <div class="code-block-label">Using Lists as Stacks (LIFO)</div>
+            <div class="code-wrap"><pre>
+stack = [3, 4, 5]
+stack.append(6) <span class="cmt"># Push 6 onto the stack</span>
+stack.append(7) <span class="cmt"># Push 7 onto the stack</span>
+
+print(f"Top of stack: {stack.pop()}") <span class="cmt"># Pop from the stack</span>
+<span class="cmt"># Output: Top of stack: 7</span>
+print(f"Stack is now: {stack}")
+<span class="cmt"># Output: Stack is now: [3, 4, 5, 6]</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                A Stack represents an abstract data structure adhering to Last-In, First-Out (LIFO) mechanics. The developer mimics this structure utilizing native List methods. The <code>append()</code> method acts as the "Push" command, depositing new Integers onto the top of the stack. The <code>pop()</code> method, executed without numerical arguments, acts as the "Pop" command, extracting the Integer deposited most recently.
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>List Comprehensions</h2>
+      <p>A concise way to create lists.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · SYNTAX · COMPREHENSIONS</div>
+      <div class="vh-title">Build a new list by applying an expression to each item in a sequence.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Concise</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Readable</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A List Comprehension represents a specialized syntactic structure. It merges a traditional <code>for</code> loop, an optional <code>if</code> condition, and a mathematical expression into a single, compact line enclosed within square brackets. The interpreter utilizes this structure to generate a brand new List efficiently. This structure minimizes visual clutter and executes faster at the hardware level compared to establishing an empty List and populating it via a multi-line <code>for</code> loop.
+      </div>
+    </div>
+    
+    <div class="code-section">
+      <div class="code-col-side">
+        <div class="code-col-kicker">The Verbose Way</div>
+        <div class="code-col-filepath">data_structures.py</div>
+        <div class="code-col-verdict bad"><i class="fa-solid fa-circle-xmark"></i>Traditional Loop</div>
+        <div class="code-wrap"><pre>
+squares = []
+for x in range(10):
+    squares.append(x**2)
+
+print(squares)
+<span class="cmt"># Output: [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</span></pre></div>
+        <div class="code-col-note">
+            <strong>Line-by-line breakdown:</strong><br><br>
+            In <code>data_structures.py</code>, the user initializes an empty List and binds it to the variable <code>squares</code>. The user establishes a <code>for</code> loop traversing the numerical output of <code>range(10)</code>. Within the indented block, the interpreter executes the exponentiation operator <code>x**2</code> to square the current value. The interpreter then executes the <code>append()</code> method to insert the calculated square into the List. This architectural approach requires three distinct lines of code.
+        </div>
+      </div>
+      <div class="code-col-side">
+        <div class="code-col-kicker">The Pythonic Way</div>
+        <div class="code-col-filepath">data_structures.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>List Comprehension</div>
+        <div class="code-wrap"><pre>
+<span class="hl-g">squares = [x**2 for x in range(10)]</span>
+
+print(squares)
+<span class="cmt"># Output: [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]</span>
+
+<span class="cmt"># With a conditional filter:</span>
+<span class="hl-b">even_squares = [x**2 for x in range(10) if x % 2 == 0]</span>
+print(even_squares)
+<span class="cmt"># Output: [0, 4, 16, 36, 64]</span></pre></div>
+        <div class="code-col-note">
+            <strong>Line-by-line breakdown:</strong><br><br>
+            The instruction <code>[x**2 for x in range(10)]</code> commands the interpreter to execute a List Comprehension. The interpreter evaluates the expression <code>x**2</code> for every variable <code>x</code> generated by <code>range(10)</code>, depositing the results directly into a newly created List structure. This single line achieves the exact result as the previous multi-line loop.<br><br>
+            The instruction <code>[x**2 for x in range(10) if x % 2 == 0]</code> appends a conditional filter. The interpreter evaluates the modulo logic <code>x % 2 == 0</code> for each number. The interpreter executes the <code>x**2</code> expression and stores the result if, and only if, the modulo condition evaluates to True. This filters out all odd numbers prior to storage.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s03">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>Tuples</h2>
+      <p>Immutable sequences of items.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-003 · COLLECTIONS · TUPLES</div>
+      <div class="vh-title">Group data in an ordered sequence that cannot be changed.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Immutable</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Unpacking</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A Tuple operates as an ordered Sequence data structure, mirroring the chronological indexing behavior of a List. The critical architectural difference requires that Tuples enforce Immutability. Immutability mandates that once the interpreter allocates the Tuple into the computer's memory, the developer cannot append, delete, or overwrite the internal items. Developers implement Tuples to safeguard fixed data coordinates. Furthermore, the Python language utilizes Tuples internally to execute Sequence Unpacking, a feature that extracts bundled data into independent variables simultaneously.
+      </div>
+    </div>
+    
+    <div class="code-section full">
+        <div class="code-col-side">
+            <div class="code-col-kicker">Tuple Examples</div>
+            <div class="code-col-filepath">data_structures.py</div>
+            <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Creating and Unpacking Tuples</div>
+
+            <div class="code-block-label">Creation and Immutability</div>
+            <div class="code-wrap"><pre>
+<span class="cmt"># A tuple is created with commas (parentheses are optional but good practice)</span>
+<span class="hl-b">t = 12345, 54321, 'hello!'</span>
+print(f"Tuple t: {t}")
+<span class="cmt"># Output: Tuple t: (12345, 54321, 'hello!')</span>
+
+<span class="cmt"># You can access items by index, just like a list</span>
+print(f"First item: {t[0]}")
+<span class="cmt"># Output: First item: 12345</span>
+
+<span class="cmt"># But you cannot change an item. This will cause an error:</span>
+<span class="hl-r"># t[0] = 88888  # Raises a TypeError</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                In <code>data_structures.py</code>, the instruction <code>t = 12345, 54321, 'hello!'</code> commands the interpreter to instantiate a Tuple. The commas act as the structural mechanism that defines the Tuple, while the parentheses operate as optional visual boundaries. When the interpreter evaluates the <code>print</code> statement, it automatically wraps the Tuple output in parentheses to denote its data type.<br><br>
+                The instruction <code>t[0]</code> accesses the first position numerically. However, executing <code>t[0] = 88888</code> forces the interpreter to throw a <code>TypeError</code>, as the Immutability rule forbids overwriting existing memory slots within the container.
+            </div>
+
+            <div class="code-block-label">Packing and Unpacking</div>
+            <div class="code-wrap"><pre>
+<span class="cmt"># The line above is an example of 'tuple packing'</span>
+<span class="cmt"># This is 'sequence unpacking':</span>
+<span class="hl-g">x, y, z = t</span>
+
+print(f"x: {x}, y: {y}, z: {z}")
+<span class="cmt"># Output: x: 12345, y: 54321, z: hello!</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The instruction <code>x, y, z = t</code> executes Sequence Unpacking. The interpreter accesses the Tuple <code>t</code> on the right side of the assignment operator. The interpreter extracts the sequence data chronologically and binds the first item to variable <code>x</code>, the second to <code>y</code>, and the third to <code>z</code>. The interpreter demands that the total quantity of variables on the left matches the exact quantity of items inside the Tuple container to succeed.
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s04">
+  <div class="sec-label">
+    <div class="sec-num">04</div>
+    <div class="sec-text">
+      <h2>Sets</h2>
+      <p>Unordered collections of unique items.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-004 · COLLECTIONS · SETS</div>
+      <div class="vh-title">Store unique items and perform mathematical set operations.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Unique</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Unordered</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A Set represents a specialized data structure constrained by two absolute rules: it retains exclusively unique items, and it abandons chronological ordering. The interpreter automatically identifies and discards duplicate data upon instantiation. The developer utilizes Sets to conduct highly optimized verification checks, determining if a specific item exists within the container. Furthermore, Sets permit the execution of complex mathematical comparisons between multiple containers, calculating unions, intersections, and physical differences efficiently.
+      </div>
+    </div>
+    
+    <div class="code-section full">
+        <div class="code-col-side">
+            <div class="code-col-kicker">Set Examples</div>
+            <div class="code-col-filepath">data_structures.py</div>
+            <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Working with Unique Items</div>
+
+            <div class="code-block-label">Creation and Deduplication</div>
+            <div class="code-wrap"><pre>
+<span class="hl-b">basket = {'apple', 'orange', 'apple', 'pear', 'orange', 'banana'}</span>
+print(f"Basket set: {basket}")
+<span class="cmt"># Output: Basket set: {'banana', 'pear', 'apple', 'orange'} (order may vary)</span>
+
+<span class="cmt"># Fast membership testing</span>
+print(f"Is 'orange' in basket? {'orange' in basket}")
+<span class="cmt"># Output: Is 'orange' in basket? True</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                In <code>data_structures.py</code>, the user utilizes curly braces <code>{}</code> to encapsulate a sequence of strings. The interpreter detects the Set structure and executes automatic Deduplication. It permanently discards the redundant 'apple' and 'orange' strings before binding the final collection to the variable <code>basket</code>. Because the Set discards chronological positioning, the visual output order fluctuates arbitrarily.<br><br>
+                The instruction <code>'orange' in basket</code> executes a membership verification. The <code>in</code> keyword commands the interpreter to scan the Set's internal memory architecture. The interpreter returns a Boolean <code>True</code> upon confirming the item exists.
+            </div>
+
+            <div class="code-block-label">Set Operations</div>
+            <div class="code-wrap"><pre>
+a = set('abracadabra')
+b = set('alacazam')
+
+<span class="cmt"># Letters in a but not in b (difference)</span>
+<span class="hl-g">print(f"Difference: {a - b}")</span>
+<span class="cmt"># Output: Difference: {'r', 'd', 'b'}</span>
+
+<span class="cmt"># Letters in a or b or both (union)</span>
+<span class="hl-t">print(f"Union: {a | b}")</span>
+<span class="cmt"># Output: Union: {'c', 'r', 'd', 'b', 'm', 'z', 'l', 'a'}</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The user executes the <code>set()</code> built-in function to convert raw String data into Set containers composed of unique letter characters. The interpreter assigns these containers to variables <code>a</code> and <code>b</code>.<br><br>
+                The instruction <code>a - b</code> implements the mathematical minus operator to execute a Set Difference. The interpreter compares the two memory structures and extracts a new Set containing characters that reside exclusively within container <code>a</code> while omitting any characters shared with container <code>b</code>.<br><br>
+                The instruction <code>a | b</code> implements the vertical bar operator to execute a Set Union. The interpreter merges the two structures, outputting a new Set representing all unique characters consolidated from both containers.
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s05">
+  <div class="sec-label">
+    <div class="sec-num">05</div>
+    <div class="sec-text">
+      <h2>Dictionaries</h2>
+      <p>Storing data as key-value pairs.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-005 · COLLECTIONS · DICTIONARIES</div>
+      <div class="vh-title">Create a mutable mapping of unique keys to specific values.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Mapping</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Key-Value</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A Dictionary establishes a Mapping data structure. The interpreter abandons numeric chronological indexing entirely. Instead, the Dictionary stores data in Key-Value pairs. The developer defines a custom, immutable Key (such as a specific text string) and links it directly to a variable Value. The Dictionary architecture executes highly optimized internal algorithms to retrieve specific values instantly, provided the developer requests the correct, unique Key.
+      </div>
+    </div>
+    
+    <div class="code-section full">
+        <div class="code-col-side">
+            <div class="code-col-kicker">Dictionary Examples</div>
+            <div class="code-col-filepath">data_structures.py</div>
+            <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Key-Based Lookups</div>
+
+            <div class="code-block-label">Creation and Modification</div>
+            <div class="code-wrap"><pre>
+<span class="cmt"># Create a dictionary with two key-value pairs</span>
+tel = {'jack': 4098, 'sape': 4139}
+
+<span class="cmt"># Add a new key-value pair</span>
+<span class="hl-b">tel['guido'] = 4127</span>
+print(f"Dictionary: {tel}")
+<span class="cmt"># Output: Dictionary: {'jack': 4098, 'sape': 4139, 'guido': 4127}</span>
+
+<span class="cmt"># Access a value by its key</span>
+<span class="hl-t">print(f"Jack's number: {tel['jack']}")</span>
+<span class="cmt"># Output: Jack's number: 4098</span>
+
+<span class="cmt"># Delete a key-value pair</span>
+<span class="hl-g">del tel['sape']</span>
+print(f"After deleting sape: {tel}")
+<span class="cmt"># Output: After deleting sape: {'jack': 4098, 'guido': 4127}</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                In <code>data_structures.py</code>, the user executes curly braces <code>{}</code> to instantiate a Dictionary. A colon <code>:</code> separates the unique textual Key from the numerical Value. The interpreter assigns the container to the variable <code>tel</code>.<br><br>
+                The instruction <code>tel['guido'] = 4127</code> utilizes square bracket syntax to manipulate the Dictionary. The interpreter locates the <code>tel</code> object, establishes a new structural Key named <code>'guido'</code>, and maps the Integer 4127 to it.<br><br>
+                The instruction <code>tel['jack']</code> commands the interpreter to scan the Dictionary for the exact Key <code>'jack'</code>. The interpreter instantly extracts the mapped Value 4098.<br><br>
+                The instruction <code>del tel['sape']</code> executes the deletion keyword. The interpreter locates the Key within the mapping structure and permanently eradicates both the Key and its associated Value from the computer's memory.
+            </div>
+
+            <div class="code-block-label">Dictionary Comprehensions</div>
+            <div class="code-wrap"><pre>
+<span class="hl-a">squares = {x: x**2 for x in (2, 4, 6)}</span>
+print(f"Squares dictionary: {squares}")
+<span class="cmt"># Output: Squares dictionary: {2: 4, 4: 16, 6: 36}</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The instruction <code>{x: x**2 for x in (2, 4, 6)}</code> commands the interpreter to execute a Dictionary Comprehension. The interpreter extracts each integer from the Tuple sequence. It utilizes the raw integer as the architectural Key, and the evaluated mathematical result of <code>x**2</code> as the mapped Value. The interpreter compiles these pairs into a new Dictionary object efficiently.
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s06">
+  <div class="sec-label">
+    <div class="sec-num">06</div>
+    <div class="sec-text">
+      <h2>Looping Techniques</h2>
+      <p>Efficiently iterating over data.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-006 · PATTERNS · ITERATION</div>
+      <div class="vh-title">Use specialized functions to loop more efficiently and readably.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">items</span><span class="vtag-sep">/</span>
+          <span class="vtag n">enumerate</span><span class="vtag-sep">/</span>
+          <span class="vtag n">zip</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The standard <code>for</code> loop extracts sequential values effectively. However, the Python library includes specialized structural tools to streamline complex loop evaluations. The <code>items()</code> method extracts Dictionary components in pairs. The <code>enumerate()</code> function attaches a mathematical counting index to sequential data automatically. The <code>zip()</code> function binds parallel items from independent sequences together. Developers deploy these techniques to eliminate redundant variables and optimize the chronological flow of their programs.
+      </div>
+    </div>
+    
+    <div class="code-section full">
+        <div class="code-col-side">
+            <div class="code-col-kicker">Pythonic Looping Patterns</div>
+            <div class="code-col-filepath">data_structures.py</div>
+            <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Efficient Iteration</div>
+
+            <div class="code-block-label">Looping over Dictionaries</div>
+            <div class="code-wrap"><pre>
+knights = {'gallahad': 'the pure', 'robin': 'the brave'}
+<span class="hl-b">for k, v in knights.items():</span>
+    print(k, v)
+<span class="cmt"># Output:</span>
+<span class="cmt"># gallahad the pure</span>
+<span class="cmt"># robin the brave</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                In <code>data_structures.py</code>, the user invokes the <code>items()</code> method attached to the <code>knights</code> Dictionary. The interpreter processes the mapping and outputs a Tuple container for each entry, comprising the Key and the Value. The <code>for</code> loop executes Sequence Unpacking, binding the Key string to variable <code>k</code> and the Value string to variable <code>v</code> concurrently.
+            </div>
+
+            <div class="code-block-label">Looping with Index using `enumerate`</div>
+            <div class="code-wrap"><pre>
+<span class="hl-g">for i, v in enumerate(['tic', 'tac', 'toe']):</span>
+    print(i, v)
+<span class="cmt"># Output:</span>
+<span class="cmt"># 0 tic</span>
+<span class="cmt"># 1 tac</span>
+<span class="cmt"># 2 toe</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The user executes the <code>enumerate()</code> built-in function, supplying a List. The interpreter evaluates the List and formulates a series of Tuple containers. Each Tuple contains the exact numerical index tracking position and the string data associated with that position. The <code>for</code> loop unpacks the Tuple, assigning the numerical tracking position to variable <code>i</code> and the string to variable <code>v</code>.
+            </div>
+            
+            <div class="code-block-label">Looping over Multiple Sequences with `zip`</div>
+            <div class="code-wrap"><pre>
+questions = ['name', 'quest', 'favorite color']
+answers = ['lancelot', 'the holy grail', 'blue']
+<span class="hl-t">for q, a in zip(questions, answers):</span>
+    print(f'What is your {q}? It is {a}.')
+<span class="cmt"># Output:</span>
+<span class="cmt"># What is your name? It is lancelot.</span>
+<span class="cmt"># ...</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The user implements the <code>zip()</code> function, transmitting two independent List objects as parameters. The interpreter extracts the item located at index 0 from the first List, extracts the item located at index 0 from the second List, and merges them into a unified Tuple. It repeats this merging sequence for the remaining indices. The <code>for</code> loop unpacks the merged Tuples into variables <code>q</code> and <code>a</code> for execution within the format string.
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<!-- Practical Exercises Section -->
+<div class="section-block" id="s_ex">
+  <div class="sec-label">
+    <div class="sec-num">07</div>
+    <div class="sec-text">
+      <h2>Practical Exercises</h2>
+      <p>Interactive tasks to verify your understanding of data structures.</p>
+    </div>
+  </div>
+
+  <!-- EASY -->
+  <div class="vuln" id="ex1">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag easy">Level: Easy</div>
+      <div class="vh-title">Exercise 1: List Comprehensions</div>
+      <div class="plain-body">
+        Task: Write a List Comprehension enclosed in square brackets. Use it to generate a List of even numbers by looping through <code>range(10)</code> and applying an <code>if</code> condition utilizing the modulo operator (<code>x % 2 == 0</code>). Assign this generated List to a variable named <code>evens</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex1-work')">Open Workspace</button>
+    </div>
+    <div id="ex1-work" class="ex-workspace">
+      <textarea id="ex1-code" class="ex-editor" spellcheck="false"># Write your List Comprehension here</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex1')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx1()">Check Answer</button>
+      </div>
+      <div id="ex1-out" class="ex-output">Output will appear here...</div>
+      <div id="ex1-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="vuln" id="ex2">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag medium">Level: Medium</div>
+      <div class="vh-title">Exercise 2: Tuple Unpacking</div>
+      <div class="plain-body">
+        Task: Create a Tuple named <code>coordinates</code> containing three integers: <code>10, 20, 30</code>. On the next line, execute Sequence Unpacking to extract those three integers and assign them simultaneously to variables <code>x, y, z</code>. 
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex2-work')">Open Workspace</button>
+    </div>
+    <div id="ex2-work" class="ex-workspace">
+      <textarea id="ex2-code" class="ex-editor" spellcheck="false"># Create the tuple, then unpack it</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex2')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx2()">Check Answer</button>
+      </div>
+      <div id="ex2-out" class="ex-output">Output will appear here...</div>
+      <div id="ex2-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- HARD -->
+  <div class="vuln" id="ex3">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag hard">Level: Hard</div>
+      <div class="vh-title">Exercise 3: Looping Techniques</div>
+      <div class="plain-body">
+        Task: Create a List named <code>letters</code> containing strings <code>['a', 'b', 'c']</code>. Create an empty Dictionary named <code>indexed_dict</code> using curly braces. Construct a <code>for</code> loop utilizing the <code>enumerate()</code> function on the List. Inside the loop block, assign the string value to the Dictionary, utilizing the numerical index as the Key (e.g., <code>indexed_dict[index] = value</code>).
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex3-work')">Open Workspace</button>
+    </div>
+    <div id="ex3-work" class="ex-workspace">
+      <textarea id="ex3-code" class="ex-editor" spellcheck="false"># Initialize variables, then execute the enumerate loop</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex3')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx3()">Check Answer</button>
+      </div>
+      <div id="ex3-out" class="ex-output">Output will appear here...</div>
+      <div id="ex3-feedback" class="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">List Methods</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Lists</code></td>
+          <td>The interpreter modifies Lists directly in-place using methods like <code>.append()</code> and <code>.pop()</code>.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">List Comprehensions</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Syntax</code></td>
+          <td>The interpreter compiles a fast, single-line iteration utilizing <code>[expr for item in seq if cond]</code>.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Tuples</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Collections</code></td>
+          <td>The interpreter restricts modification to Tuples defined by commas, enforcing absolute data immutability.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Sets</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Collections</code></td>
+          <td>The interpreter abandons chronological order to guarantee collection uniqueness utilizing curly braces.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Dictionaries</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Collections</code></td>
+          <td>The interpreter organizes data through custom Key-Value mapping to bypass standard numeric indexing.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Looping Techniques</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Iteration</code></td>
+          <td>The interpreter pairs items and extracts indices simultaneously utilizing <code>items()</code>, <code>enumerate()</code>, and <code>zip()</code>.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>Data Structures</div>
+      <div>6 concepts · Chapter 5</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Documentation</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script type="text/javascript">
+// Diagram Rendering Logic
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.cubes, label: 'Data Structure' },
+    { icon: FA.cog, label: 'Looping Construct' },
+    { icon: FA.terminal, label: 'Processed Output', alert: true }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+
+// ==========================================
+// INTERACTIVE EXERCISE ENGINE
+// ==========================================
+
+const exerciseStates = {
+    'ex1': { output: '', namespace: {}, executed: false },
+    'ex2': { output: '', namespace: {}, executed: false },
+    'ex3': { output: '', namespace: {}, executed: false }
+};
+
+function toggleEx(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+    }
+    return Sk.builtinFiles["files"][x];
+}
+
+function runEx(id) {
+    var code = document.getElementById(id + "-code").value;
+    var outDiv = document.getElementById(id + "-out");
+    outDiv.innerHTML = '';
+    
+    exerciseStates[id].output = "";
+    exerciseStates[id].namespace = {};
+    exerciseStates[id].executed = true;
+    
+    Sk.configure({
+        output: function(text) { 
+            exerciseStates[id].output += text;
+            outDiv.innerHTML += text; 
+        },
+        read: builtinRead,
+        __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(module) {
+        exerciseStates[id].namespace = module.$d;
+    }).catch(function(err) {
+        outDiv.innerHTML = "<span style='color:var(--c-red)'>" + err.toString() + "</span>";
+    });
+}
+
+// Testing Logic - Exercise 1 (List Comprehensions)
+function checkEx1() {
+    let state = exerciseStates['ex1'];
+    let feed = document.getElementById('ex1-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let evensVar = state.namespace["evens"];
+    
+    if (!evensVar) {
+        feed.innerText = "✗ Incorrect: The variable 'evens' was not found in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (evensVar.v && evensVar.v.length === 5) {
+        let v0 = evensVar.v[0].v;
+        let v4 = evensVar.v[4].v;
+        if (v0 === 0 && v4 === 8) {
+            feed.innerText = "✓ Correct: The List Comprehension correctly filtered and stored the integers.";
+            feed.className = "feedback success";
+            return;
+        }
+    }
+    
+    feed.innerText = "✗ Incorrect: The variable 'evens' does not contain [0, 2, 4, 6, 8]. Check your list comprehension logic.";
+    feed.className = "feedback fail";
+}
+
+// Testing Logic - Exercise 2 (Tuples)
+function checkEx2() {
+    let state = exerciseStates['ex2'];
+    let feed = document.getElementById('ex2-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let coords = state.namespace["coordinates"];
+    let xVar = state.namespace["x"];
+    let yVar = state.namespace["y"];
+    let zVar = state.namespace["z"];
+    
+    if (!coords) {
+        feed.innerText = "✗ Incorrect: The Tuple 'coordinates' was not found in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (xVar && xVar.v === 10 && yVar && yVar.v === 20 && zVar && zVar.v === 30) {
+        feed.innerText = "✓ Correct: The Sequence Unpacking extracted the Tuple data into individual variables perfectly.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: Make sure you unpacked the tuple directly into variables x, y, and z.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 3 (Dictionaries & Enumerate)
+function checkEx3() {
+    let state = exerciseStates['ex3'];
+    let feed = document.getElementById('ex3-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let dictVar = state.namespace["indexed_dict"];
+    
+    if (!dictVar) {
+        feed.innerText = "✗ Incorrect: The Dictionary 'indexed_dict' was not found in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    // Skulpt stores dictionaries somewhat complexly. We check the length and values.
+    let keys = dictVar.sk$asarray();
+    if (keys.length === 3) {
+        // Evaluate dictionary by passing JS variables through python extraction via Skulpt API if possible,
+        // or just check stringified output for simplicity if users printed it.
+        // We can do a string-based hack for dictionary evaluation to be safe from Skulpt internals:
+        Sk.misceval.asyncToPromise(function() {
+            return Sk.importMainWithBody("<stdin>", false, "test_check = (indexed_dict[0] == 'a' and indexed_dict[2] == 'c')", true);
+        }).then(function(mod) {
+            if (mod.$d["test_check"].v === true) {
+                feed.innerText = "✓ Correct: The Dictionary mapped the numerical Keys to the String Values properly.";
+                feed.className = "feedback success";
+            } else {
+                feed.innerText = "✗ Incorrect: The Dictionary does not contain the mapped values {0: 'a', 1: 'b', 2: 'c'}.";
+                feed.className = "feedback fail";
+            }
+        });
+    } else {
+        feed.innerText = "✗ Incorrect: The Dictionary does not contain exactly 3 mapped pairs.";
+        feed.className = "feedback fail";
+    }
+}
+</script>
+</body>
+</html>

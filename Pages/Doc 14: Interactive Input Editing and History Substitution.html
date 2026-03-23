@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — Interactive Input Editing and History Substitution</title>
+
+<!-- Robust Script Loading for Skulpt -->
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" type="text/javascript"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+/* Reset and Base Variables */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+
+/* Cover Section */
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+
+/* Typography and Structure */
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+
+/* Summaries */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-list{list-style:none}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.finding-item:last-child{border:none;padding-bottom:0}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.concept-list{list-style:none}
+.ci{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.55;align-items:flex-start}
+.ci:last-child{border:none;padding-bottom:0}
+.ci-num{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;margin-top:3px}
+
+/* Vulnerability/Concept Headers */
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden;margin-bottom:48px}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.gotcha{background:var(--c-amber)}
+.vuln-stripe.pattern{background:var(--c-green)}
+.vuln-stripe.advanced{background:var(--c-teal)}
+.vuln-stripe.exercise{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.vh-row{display:flex;justify-content:space-between;align-items:flex-end}
+.vh-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vtag{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.vtag.b{color:var(--c-blue)}.vtag.t{color:var(--c-teal)}.vtag.g{color:var(--c-green)}.vtag.a{color:var(--c-amber)}.vtag.n{color:var(--ink4)}
+.vtag-sep{color:var(--rule);font-family:var(--f-mono)}
+.cvss-box{text-align:right;flex-shrink:0}
+.cvss-val{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.cvss-val.b{color:var(--c-blue)}.cvss-val.t{color:var(--c-teal)}.cvss-val.a{color:var(--c-amber)}
+.cvss-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-top:4px}
+
+/* Impact and Context Blocks */
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.ic-val.b{color:var(--c-blue)}.ic-val.t{color:var(--c-teal)}.ic-val.g{color:var(--c-green)}.ic-val.a{color:var(--c-amber)}.ic-val.r{color:var(--c-red)}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.plain-body strong{color:var(--ink);font-weight:600}
+.plain-body code{font-family:var(--f-mono);font-size:13px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+
+/* Diagrams */
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+
+/* Code Breakdown Sections */
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-block-label{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;margin-top:16px}
+.code-block-label:first-of-type{margin-top:0}
+.code-col-verdict{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.code-col-verdict.note{color:var(--c-blue)}.code-col-verdict.bad{color:var(--c-red)}.code-col-verdict.good{color:var(--c-green)}
+.code-col-verdict.gotcha{color:var(--c-amber)}
+.code-col-verdict.advanced{color:var(--c-teal)}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.code-wrap{overflow:hidden;border:1px solid var(--rule)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .kw{color:#e07878}pre .fn{color:#79b5d4}pre .str{color:#99c5a0}pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+.two-context{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.ctx-col{padding:24px 36px;border-right:1px solid var(--paper2)}.ctx-col:last-child{border-right:none}
+.ctx-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+.ctx-kicker.b{color:var(--c-blue)}.ctx-kicker.t{color:var(--c-teal)}.ctx-kicker.a{color:var(--c-amber)}
+.ctx-body{font-size:15px;color:var(--ink2);line-height:1.75}
+.ctx-body code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px}
+
+/* Interactive Exercise Styles */
+.ex-workspace{display:none;padding:32px 36px;background:var(--paper2);border-top:1px solid var(--rule)}
+.ex-workspace.active{display:block}
+.ex-editor{width:100%;height:160px;background:#1a1f2e;color:#fff;font-family:var(--f-mono);padding:16px;border:none;border-radius:4px;margin-bottom:12px;outline:none;resize:vertical}
+.ex-controls{display:flex;gap:12px}
+.ex-btn{padding:10px 20px;border:none;border-radius:4px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.ex-btn.run{background:var(--c-blue);color:#fff}
+.ex-btn.check{background:var(--c-green);color:#fff}
+.ex-btn.start{background:var(--ink);color:#fff;margin-top:20px}
+.ex-output{margin-top:16px;padding:12px;background:#fff;border:1px solid var(--rule);font-family:var(--f-mono);font-size:12px;min-height:40px;white-space:pre-wrap;color:var(--ink2)}
+.feedback{margin-top:12px;font-size:13px;font-weight:600;font-family:var(--f-body)}
+.feedback.success{color:var(--c-green)}.feedback.fail{color:var(--c-red)}
+
+.ex-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-family:var(--f-mono);text-transform:uppercase;margin-bottom:8px}
+.ex-tag.easy{background:var(--c-green);color:#fff}
+.ex-tag.medium{background:var(--c-amber);color:#fff}
+.ex-tag.hard{background:var(--c-red);color:#fff}
+
+/* Remediation Table */
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+
+/* Footer */
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+@media(max-width:900px){
+  .page,.cover{padding:0 28px}
+  .summary-grid,.code-section,.two-context{grid-template-columns:1fr}
+  .code-col-side,.ctx-col{border-right:none;border-bottom:1px solid var(--paper2)}
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 14</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">Interactive Input Editing<br>and History Substitution</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">An exhaustive breakdown detailing the mechanical quality-of-life tools embedded within the Python terminal. This report explains how the interpreter predicts user keystrokes dynamically, how the operating system records executed commands permanently, and how developers upgrade to enhanced interface architectures.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">2</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Beginner</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">8 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>Interactive Prompt</span>
+    <span>.python_history</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>Accelerating raw code input within the terminal interface.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">Globality Context</div>
+      <div class="plain-body">
+        Typing explicit code manually inside a basic text terminal is notoriously slow and vulnerable to minor typographical errors. To optimize this process, the Python interpreter incorporates internal acceleration features. This report details Tab Completion, a structural mechanism where the interpreter evaluates incomplete keystrokes against its active Namespace memory to auto-complete words. It covers the Command History protocol, explaining how the operating system physically records executed instructions into a hidden file for future retrieval. Finally, it outlines how developers abandon the default terminal entirely, installing alternative, third-party software environments to access superior diagnostic features.
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Core Terminology</div>
+      <ul style="list-style:none">
+        <li class="finding-item"><div class="fi-tag b">Interactive Shell</div><div class="fi-rule"></div><div>The active terminal session. The interpreter occupies the terminal, processes commands entered by the developer, and outputs the resulting data stream instantaneously.</div></li>
+        <li class="finding-item"><div class="fi-tag t">Tab Completion</div><div class="fi-rule"></div><div>A mechanical feature. The interpreter intercepts the Tab keystroke, calculates the most probable variable or function name based on the preceding characters, and automatically writes the remaining sequence.</div></li>
+        <li class="finding-item"><div class="fi-tag g">History File</div><div class="fi-rule"></div><div>A hidden text document generated by the operating system. It functions as a permanent database recording every single command the developer transmits into the Python shell.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">The terminal software intercepts your raw keystrokes, searches the active memory for possible completions, and writes the finalized instruction records to a hidden text file.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>Tab Completion and History</h2>
+      <p>Automating keystrokes within the interactive shell environment.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · ENVIRONMENT · TERMINAL</div>
+      <div class="vh-title">Utilize keyboard hardware shortcuts to auto-complete syntax and recall previous instructions.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Tab</span><span class="vtag-sep">/</span>
+          <span class="vtag n">History</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Feature</div><div class="ic-val" style="color:var(--c-blue)">Tab Completion</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Trigger Key</div><div class="ic-val" style="color:var(--c-teal)">Tab</div></div>
+      <div class="impact-cell"><div class="ic-lbl">History File</div><div class="ic-val" style="color:var(--c-green)">.python_history</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Recall Key</div><div class="ic-val" style="color:var(--c-amber)">Up Arrow</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        While operating the terminal, the developer utilizes the Tab key to invoke the interpreter's internal prediction algorithm. The interpreter evaluates the partially typed string and scans the active Namespace memory for matching variable names, module names, or object attributes. Furthermore, the interpreter records every single executed command. Upon exiting, the interpreter exports this recorded sequence to a hidden physical file designated as <code>.python_history</code> within the operating system's root user directory. During subsequent sessions, the developer utilizes the Up Arrow keyboard command to extract and reload these historical instructions directly into the active prompt, eliminating the necessity for redundant typing.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Interactive Shortcuts</div>
+        <div class="code-col-filepath">Interactive Prompt</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Saving keystrokes</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># You define a long variable name</span>
+>>> extraordinarily_long_variable_name = 42
+
+<span class="cmt"># You type part of the name, then press the Tab key</span>
+<span class="hl-b">>>> extra<TAB></span>
+<span class="cmt"># The terminal immediately completes the line for you:</span>
+>>> extraordinarily_long_variable_name
+
+<span class="cmt"># Exploring an imported module</span>
+>>> import math
+<span class="hl-t">>>> math.c<TAB></span>
+<span class="cmt"># The terminal suggests all possible matches:</span>
+math.ceil      math.copysign  math.cos       math.cosh</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In the interactive prompt, the developer instantiates a variable object characterized by an exceedingly verbose name. The interpreter allocates this variable securely within its active internal memory.<br><br>
+          The developer types the preliminary sequence <code>extra</code> and executes the physical Tab keystroke. An internal terminal process intercepts the keystroke and suspends visual input. The process scans the current Namespace memory. It filters the memory for any instantiated variable or function beginning with the precise character sequence "extra". Because the memory contains exactly one flawless match, the process automatically appends the remaining characters into the visual terminal prompt on behalf of the developer.<br><br>
+          The developer executes <code>import math</code>, types <code>math.c</code>, and executes the Tab keystroke. The background process evaluates the structure preceding the period character. It targets the <code>math</code> module's specific Namespace. It filters the module for any internal attributes commencing with the letter "c". Because the search algorithm locates multiple distinct matches, it abandons auto-completion. Instead, it renders a formatted list encompassing all valid matching options (such as <code>math.ceil</code> and <code>math.cos</code>) beneath the prompt, enabling the developer to verify the module's exact architectural contents prior to execution.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>Alternative Interpreters</h2>
+      <p>Upgrading the baseline terminal environment.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · ENVIRONMENT · ENHANCEMENTS</div>
+      <div class="vh-title">Install third-party shell software to access superior diagnostic features.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Pattern</span><span class="vtag-sep">/</span>
+          <span class="vtag n">IPython</span><span class="vtag-sep">/</span>
+          <span class="vtag n">REPL</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The default Python terminal provides fundamental REPL mechanics. However, it lacks contemporary diagnostic features. The default architecture refuses to execute automatic multi-line indentation, and it omits syntax highlighting, forcing the developer to identify missing parentheses manually. To rectify these deficiencies, the development community engineered enhanced alternative terminals. Programs such as IPython and bpython completely overwrite the default terminal interface. These third-party software environments execute automatic spatial indentation, deploy code colorization, and provide deeper, programmatic exploration of active memory objects.
+      </div>
+    </div>
+
+    <div class="two-context">
+      <div class="ctx-col">
+        <div class="ctx-kicker b">The Default Shell</div>
+        <div class="ctx-body">
+            The developer invokes <code>python</code> within the operating system to access the standard shell. If the developer initiates a <code>for</code> loop, they must manually strike the spacebar four consecutive times on the subsequent line to construct the necessary physical indentation. If the developer inputs a minor Syntax Error within a complex, multi-line logic block, the interpreter destroys the entire block. The developer must retype the complete logical sequence from the absolute beginning.
+        </div>
+      </div>
+      <div class="ctx-col">
+        <div class="ctx-kicker t">Enhanced Shells (IPython)</div>
+        <div class="ctx-body">
+            The developer installs the external package and invokes <code>ipython</code> to access the enhanced shell. If the developer initiates a <code>for</code> loop, the shell intercepts the colon and automatically generates the required indentation space on the subsequent line. The shell paints distinct colors upon variables, functions, and string objects mechanically, enabling the developer to identify typographical errors instantly. Furthermore, the developer appends a question mark suffix (such as <code>math.cos?</code>) to command the shell to extract and display the object's internal Docstring instantaneously.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<!-- Practical Exercises Section -->
+<div class="section-block" id="s_ex">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>Practical Exercises</h2>
+      <p>Interactive tasks simulating namespace exploration and memory extraction.</p>
+    </div>
+  </div>
+
+  <!-- EASY -->
+  <div class="vuln" id="ex1">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag easy">Level: Easy</div>
+      <div class="vh-title">Exercise 1: Emulating Auto-Complete Discovery</div>
+      <div class="plain-body">
+        Task: When you press Tab in the terminal, Python scans the object's namespace behind the scenes using introspection. You can execute this scanning mechanism manually. Import the <code>math</code> module. Invoke the <code>dir()</code> function, transmitting the <code>math</code> module object as the argument. Assign the resulting list of internal attributes to a variable named <code>math_attributes</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex1-work')">Open Workspace</button>
+    </div>
+    <div id="ex1-work" class="ex-workspace">
+      <textarea id="ex1-code" class="ex-editor" spellcheck="false"># Import math, run dir(math), assign to math_attributes</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex1')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx1()">Check Answer</button>
+      </div>
+      <div id="ex1-out" class="ex-output">Output will appear here...</div>
+      <div id="ex1-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="vuln" id="ex2">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag medium">Level: Medium</div>
+      <div class="vh-title">Exercise 2: Filtering Namespace Memory</div>
+      <div class="plain-body">
+        Task: You must simulate exactly how the terminal filters auto-complete results when you type "c" and press Tab. Import the <code>math</code> module. Instantiate a list comprehension. Configure the comprehension to iterate through the list generated by <code>dir(math)</code>. Establish an <code>if</code> condition that evaluates the <code>.startswith('c')</code> method upon each string. Extract only the matching strings into the new list. Assign the final list to a variable named <code>c_matches</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex2-work')">Open Workspace</button>
+    </div>
+    <div id="ex2-work" class="ex-workspace">
+      <textarea id="ex2-code" class="ex-editor" spellcheck="false"># Import math, build the list comprehension checking .startswith('c')</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex2')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx2()">Check Answer</button>
+      </div>
+      <div id="ex2-out" class="ex-output">Output will appear here...</div>
+      <div id="ex2-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- HARD -->
+  <div class="vuln" id="ex3">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag hard">Level: Hard</div>
+      <div class="vh-title">Exercise 3: Emulating the '?' Documentation Fetch</div>
+      <div class="plain-body">
+        Task: IPython uses the <code>?</code> suffix to extract documentation. The standard interpreter achieves this by directly accessing the <code>__doc__</code> attribute. Import the <code>math</code> module. Access the <code>cos</code> function object located inside the <code>math</code> module. Utilize dot notation to extract the <code>__doc__</code> attribute attached directly to that function. Assign the extracted documentation string to a variable named <code>cos_docs</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex3-work')">Open Workspace</button>
+    </div>
+    <div id="ex3-work" class="ex-workspace">
+      <textarea id="ex3-code" class="ex-editor" spellcheck="false"># Import math, extract math.cos.__doc__, assign to cos_docs</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex3')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx3()">Check Answer</button>
+      </div>
+      <div id="ex3-out" class="ex-output">Output will appear here...</div>
+      <div id="ex3-feedback" class="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">Tab Completion</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Interactive Prompt</code></td>
+          <td>The developer executes the Tab keystroke to command the interpreter to scan memory and automatically finalize variable names.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Command History</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>.python_history</code></td>
+          <td>The developer executes the Up Arrow keystroke to command the terminal to extract and reload previously evaluated syntax blocks.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">IPython</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Environment</code></td>
+          <td>The developer installs third-party software shells to forcibly upgrade the terminal with automatic indentation and logic colorization.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>Interactive Input Editing and History Substitution</div>
+      <div>2 concepts · Chapter 14</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Documentation</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script type="text/javascript">
+// Diagram Rendering Logic
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538',
+  arrowRight:'\uf061', clockRotate:'\uf1da', alertTriangle:'\uf071',
+  network:'\uf6ff'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a', RED='#b83226';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.terminal, label: 'Hit Tab Key' },
+    { icon: FA.memory, label: 'Search Namespace' },
+    { icon: FA.fileCode, label: 'Save to History', alert: true }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+
+// ==========================================
+// INTERACTIVE EXERCISE ENGINE
+// ==========================================
+
+const exerciseStates = {
+    'ex1': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex2': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex3': { output: '', namespace: {}, executed: false, errorStr: '' }
+};
+
+function toggleEx(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+    }
+    return Sk.builtinFiles["files"][x];
+}
+
+function runEx(id) {
+    var code = document.getElementById(id + "-code").value;
+    var outDiv = document.getElementById(id + "-out");
+    outDiv.innerHTML = '';
+    
+    exerciseStates[id].output = "";
+    exerciseStates[id].namespace = {};
+    exerciseStates[id].executed = true;
+    exerciseStates[id].errorStr = "";
+    
+    Sk.configure({
+        output: function(text) { 
+            exerciseStates[id].output += text;
+            outDiv.innerHTML += text; 
+        },
+        read: builtinRead,
+        __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(module) {
+        exerciseStates[id].namespace = module.$d;
+    }).catch(function(err) {
+        exerciseStates[id].errorStr = err.toString();
+        outDiv.innerHTML = "<span style='color:var(--c-red)'>" + err.toString() + "</span>";
+    });
+}
+
+// Testing Logic - Exercise 1 (dir() execution)
+function checkEx1() {
+    let state = exerciseStates['ex1'];
+    let feed = document.getElementById('ex1-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Ensure you imported the math module.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let mathMod = state.namespace["math"];
+    let attrList = state.namespace["math_attributes"];
+    
+    if (!mathMod) {
+        feed.innerText = "✗ Incorrect: The 'math' module was not found. Did you use the 'import' keyword?";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    // Verify it is a Skulpt List and check length to confirm dir() worked
+    if (attrList && attrList.v && attrList.v.length > 20) {
+        feed.innerText = "✓ Correct: The interpreter executed the dir() introspection function and correctly generated the full list of attributes.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The 'math_attributes' variable does not evaluate to a populated List. Ensure you executed dir(math).";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 2 (Comprehension and filtering)
+function checkEx2() {
+    let state = exerciseStates['ex2'];
+    let feed = document.getElementById('ex2-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Verify your list comprehension syntax.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let matchVar = state.namespace["c_matches"];
+    
+    if (!matchVar || !matchVar.v) {
+        feed.innerText = "✗ Incorrect: The variable 'c_matches' was not instantiated.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    // Extract JS array of strings from Skulpt objects
+    let strList = matchVar.v.map(obj => obj.v);
+    
+    if (strList.includes('cos') && strList.includes('ceil') && !strList.includes('sin')) {
+        feed.innerText = "✓ Correct: The interpreter successfully filtered the Namespace memory, extracting exclusively the attributes commencing with 'c'.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The final List does not contain the correct subset. Did you deploy the .startswith('c') conditional filter correctly?";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 3 (Extracting __doc__)
+function checkEx3() {
+    let state = exerciseStates['ex3'];
+    let feed = document.getElementById('ex3-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ".";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let docsVar = state.namespace["cos_docs"];
+    
+    if (!docsVar) {
+        feed.innerText = "✗ Incorrect: The variable 'cos_docs' was not found.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (typeof docsVar.v === 'string' && docsVar.v.length > 10) {
+        feed.innerText = "✓ Correct: The interpreter executed the programmatic extraction sequence and isolated the exact documentation string.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The 'cos_docs' variable does not evaluate to the documentation string. Ensure you accessed math.cos.__doc__.";
+        feed.className = "feedback fail";
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — Classes</title>
+
+<!-- Robust Script Loading for Skulpt -->
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" type="text/javascript"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-list{list-style:none}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.finding-item:last-child{border:none;padding-bottom:0}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.concept-list{list-style:none}
+.ci{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.55;align-items:flex-start}
+.ci:last-child{border:none;padding-bottom:0}
+.ci-num{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;margin-top:3px}
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.gotcha{background:var(--c-amber)}
+.vuln-stripe.pattern{background:var(--c-green)}
+.vuln-stripe.advanced{background:var(--c-teal)}
+.vuln-stripe.exercise{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.vh-row{display:flex;justify-content:space-between;align-items:flex-end}
+.vh-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vtag{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.vtag.b{color:var(--c-blue)}.vtag.t{color:var(--c-teal)}.vtag.g{color:var(--c-green)}.vtag.a{color:var(--c-amber)}.vtag.n{color:var(--ink4)}
+.vtag-sep{color:var(--rule);font-family:var(--f-mono)}
+.cvss-box{text-align:right;flex-shrink:0}
+.cvss-val{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.cvss-val.b{color:var(--c-blue)}.cvss-val.t{color:var(--c-teal)}.cvss-val.a{color:var(--c-amber)}
+.cvss-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-top:4px}
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.ic-val.b{color:var(--c-blue)}.ic-val.t{color:var(--c-teal)}.ic-val.g{color:var(--c-green)}.ic-val.a{color:var(--c-amber)}.ic-val.r{color:var(--c-red)}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.plain-body strong{color:var(--ink);font-weight:600}
+.plain-body code{font-family:var(--f-mono);font-size:13px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-block-label{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;margin-top:16px}
+.code-block-label:first-of-type{margin-top:0}
+.code-col-verdict{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.code-col-verdict.note{color:var(--c-blue)}.code-col-verdict.bad{color:var(--c-red)}.code-col-verdict.good{color:var(--c-green)}
+.code-col-verdict.gotcha{color:var(--c-amber)}
+.code-col-verdict.advanced{color:var(--c-teal)}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.code-wrap{overflow:hidden;border:1px solid var(--rule)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .kw{color:#e07878}pre .fn{color:#79b5d4}pre .str{color:#99c5a0}pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+
+/* Interactive Exercise Styles */
+.ex-workspace{display:none;padding:32px 36px;background:var(--paper2);border-top:1px solid var(--rule)}
+.ex-workspace.active{display:block}
+.ex-editor{width:100%;height:160px;background:#1a1f2e;color:#fff;font-family:var(--f-mono);padding:16px;border:none;border-radius:4px;margin-bottom:12px;outline:none;resize:vertical}
+.ex-controls{display:flex;gap:12px}
+.ex-btn{padding:10px 20px;border:none;border-radius:4px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.ex-btn.run{background:var(--c-blue);color:#fff}
+.ex-btn.check{background:var(--c-green);color:#fff}
+.ex-btn.start{background:var(--ink);color:#fff;margin-top:20px}
+.ex-output{margin-top:16px;padding:12px;background:#fff;border:1px solid var(--rule);font-family:var(--f-mono);font-size:12px;min-height:40px;white-space:pre-wrap;color:var(--ink2)}
+.feedback{margin-top:12px;font-size:13px;font-weight:600;font-family:var(--f-body)}
+.feedback.success{color:var(--c-green)}.feedback.fail{color:var(--c-red)}
+
+.ex-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-family:var(--f-mono);text-transform:uppercase;margin-bottom:8px}
+.ex-tag.easy{background:var(--c-green);color:#fff}
+.ex-tag.medium{background:var(--c-amber);color:#fff}
+.ex-tag.hard{background:var(--c-red);color:#fff}
+
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+@media(max-width:900px){
+  .page,.cover{padding:0 28px}
+  .summary-grid,.code-section,.two-context{grid-template-columns:1fr}
+  .code-col-side,.ctx-col{border-right:none;border-bottom:1px solid var(--paper2)}
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 9</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">Classes</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">An exhaustive breakdown detailing Object-Oriented Programming mechanics. This report explains how developers engineer custom data types, bundle structural data with operational logic, and dictate exact memory boundary scopes.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">7</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Mixed</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">30 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>classes.py</span>
+    <span>scopes.py</span>
+    <span>iterators.py</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>Engineering customized objects and structural behaviors.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">Globality Context</div>
+      <div class="plain-body">
+        Python provides fundamental structures like Lists and Dictionaries. Advanced software requires bespoke entities that consolidate unique data and exclusive actions. A Class provides the mechanism to engineer these custom objects. This report details Scopes, exploring how the interpreter isolates variable names. It details Class Definitions and Instance Objects, explaining how the interpreter transitions a theoretical template into a physical memory block. Furthermore, it details Generators, which instruct the interpreter to pause execution temporarily and yield data sequences incrementally.
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Core Terminology</div>
+      <ul style="list-style:none">
+        <li class="finding-item"><div class="fi-tag b">Namespace</div><div class="fi-rule"></div><div>An isolated dictionary container. The interpreter utilizes it to map raw variable names directly to their physical data blocks in memory, preventing identical names from colliding.</div></li>
+        <li class="finding-item"><div class="fi-tag t">Class</div><div class="fi-rule"></div><div>An architectural template. It establishes the rigid parameters detailing what internal data an object will secure and what operational actions it can execute.</div></li>
+        <li class="finding-item"><div class="fi-tag g">Instance</div><div class="fi-rule"></div><div>A concrete object manufactured directly from a Class template. The interpreter allocates exclusive, independent memory space for every single Instance created.</div></li>
+        <li class="finding-item"><div class="fi-tag a">Method</div><div class="fi-rule"></div><div>A function bound internally to a Class. It necessitates the <code>self</code> parameter to identify the exact Instance object it must modify.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">The Class provides the blueprint. Creating an Instance allocates the object in memory. Methods alter the object's active state.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>Scopes and Namespaces</h2>
+      <p>Dictating how the interpreter organizes variable names.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe advanced"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · ENVIRONMENT · SCOPE</div>
+      <div class="vh-title">Control which variable the interpreter modifies utilizing global and nonlocal statements.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag t">Advanced</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Namespace</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Scope</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Advanced</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A Namespace operates as a directory mapping names to objects. Because Python maintains multiple independent Namespaces (such as a module-level Namespace and isolated function-level Namespaces), identical variable names can co-exist safely. A Scope defines the explicit textual region where the interpreter actively searches to resolve a name. By default, executing an assignment operation inside a function compels the interpreter to construct a brand new variable within the local Scope. The developer must deploy the <code>global</code> or <code>nonlocal</code> keywords to command the interpreter to modify variables residing in external Scopes.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Scope Binding</div>
+        <div class="code-col-filepath">scopes.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Overriding default local assignment</div>
+        <div class="code-wrap"><pre>
+def scope_test():
+    def do_local():
+<span class="hl-b">        spam = "local spam"</span> <span class="cmt"># Creates a new local variable</span>
+
+    def do_nonlocal():
+<span class="hl-t">        nonlocal spam</span>
+<span class="hl-t">        spam = "nonlocal spam"</span> <span class="cmt"># Modifies the 'spam' in scope_test</span>
+
+    def do_global():
+<span class="hl-g">        global spam</span>
+<span class="hl-g">        spam = "global spam"</span> <span class="cmt"># Modifies the 'spam' at the file level</span>
+
+    spam = "test spam" <span class="cmt"># Variable exists in the scope_test namespace</span>
+    
+    do_local()
+    print("After local:", spam) <span class="cmt"># Output: After local: test spam</span>
+    
+    do_nonlocal()
+    print("After nonlocal:", spam) <span class="cmt"># Output: After nonlocal: nonlocal spam</span>
+    
+    do_global()
+    print("After global:", spam) <span class="cmt"># Output: After global: nonlocal spam</span>
+
+scope_test()
+print("In global scope:", spam) <span class="cmt"># Output: In global scope: global spam</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>scopes.py</code>, the developer establishes an external function named <code>scope_test</code>. Within this function's block, the developer executes <code>spam = "test spam"</code>. This action allocates a variable named <code>spam</code> directly into the <code>scope_test</code> Namespace.<br><br>
+          The interpreter executes the <code>do_local()</code> internal function. The instruction <code>spam = "local spam"</code> commands the interpreter to perform an assignment. The interpreter detects the assignment operation. It automatically instantiates a completely new, temporary variable named <code>spam</code> exclusively inside the private Namespace of the <code>do_local()</code> function. The primary <code>spam</code> variable in the outer function remains perfectly intact.<br><br>
+          The interpreter executes the <code>do_nonlocal()</code> function. The instruction <code>nonlocal spam</code> overrides the default assignment behavior. It commands the interpreter: "Do not initialize a new local variable. Ascend one structural tier to the enclosing <code>scope_test</code> function, locate the existing variable named <code>spam</code>, and authorize direct modification." Consequently, the subsequent assignment permanently alters the primary <code>spam</code> variable to "nonlocal spam".<br><br>
+          The interpreter executes the <code>do_global()</code> function. The instruction <code>global spam</code> forces the interpreter to target the absolute highest architectural tier of the file (the module-level Namespace). The subsequent assignment creates or overwrites the <code>spam</code> variable at that global level. This action does not impact the <code>spam</code> variable secured inside the <code>scope_test</code> function. This architectural segregation explains why the final internal print statement outputs "nonlocal spam", whereas the external print statement at the file's conclusion outputs the newly minted "global spam".
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>Classes and Instances</h2>
+      <p>Bundling internal data with actionable behavior.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · ARCHITECTURE · CLASSES</div>
+      <div class="vh-title">Define a class to engineer a custom data type, and allocate it into memory.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">class</span><span class="vtag-sep">/</span>
+          <span class="vtag n">__init__</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Blueprint Keyword</div><div class="ic-val b">class</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Creation Method</div><div class="ic-val t">__init__()</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Current Object</div><div class="ic-val g">self</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Shared vs Unique</div><div class="ic-val a">Class vs Instance Variables</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A Class represents an architectural blueprint. It defines exactly what data an object must secure and what operations (designated as Methods) it can execute. When the developer invokes the Class name mechanically like a function, the interpreter manufactures a new Instance (a tangible object) derived directly from that blueprint. The interpreter immediately executes a specialized initialization method designated as <code>__init__()</code> to populate the object's baseline memory state. Within every internal Class Method, the preliminary parameter must equal <code>self</code>. The <code>self</code> parameter provides the interpreter a precise memory reference to the exact object currently undergoing modification.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Instantiation Flow</div>
+      <div class="diag-caption">Invoking the class generates the physical object, which the interpreter then injects into the __init__ parameter 'self'.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow1" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Defining the Blueprint</div>
+        <div class="code-col-filepath">classes.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Class structure</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">class Dog:</span>
+    <span class="cmt"># Class variable: shared by ALL dogs</span>
+    kind = 'canine'
+    
+    <span class="cmt"># Initialization method</span>
+<span class="hl-g">    def __init__(self, name):</span>
+        <span class="cmt"># Instance variable: unique to EACH dog</span>
+<span class="hl-t">        self.name = name</span>
+        self.tricks = []
+        
+    <span class="cmt"># Standard method</span>
+<span class="hl-a">    def add_trick(self, trick):</span>
+        self.tricks.append(trick)</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>classes.py</code>, the instruction <code>class Dog:</code> commands the interpreter to instantiate a new blueprint object in memory. This establishes an isolated Namespace specifically for the class architecture.<br><br>
+          The developer defines <code>kind = 'canine'</code> directly within the main class block, entirely outside of any internal Methods. This spatial positioning renders it a Class Variable. The interpreter will force every single Dog object ever instantiated to share this exact, singular memory reference.<br><br>
+          The instruction <code>def __init__(self, name):</code> establishes the initialization protocol. The double underscores command the interpreter to trigger this method automatically upon object creation. The <code>self</code> parameter is structurally mandatory; it forces the interpreter to identify the specific object currently undergoing creation.<br><br>
+          The instruction <code>self.name = name</code> intercepts the text string supplied by the user and secures it directly into the memory block of the specific object. This designates an Instance Variable. The data remains totally unique to this exact Dog.<br><br>
+          The instruction <code>def add_trick(self, trick):</code> constructs a bespoke Method. The interpreter requires the <code>self</code> parameter to ensure it appends the new text string into the correct object's internal List.
+        </div>
+      </div>
+      <div class="code-col-side">
+        <div class="code-col-kicker">Creating Instances</div>
+        <div class="code-col-filepath">classes.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Building Objects</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># Create two distinct objects</span>
+<span class="hl-b">d = Dog('Fido')</span>
+<span class="hl-b">e = Dog('Buddy')</span>
+
+<span class="cmt"># Accessing shared data</span>
+print(d.kind) <span class="cmt"># Output: canine</span>
+print(e.kind) <span class="cmt"># Output: canine</span>
+
+<span class="cmt"># Accessing unique data</span>
+print(d.name) <span class="cmt"># Output: Fido</span>
+
+<span class="cmt"># Calling a method</span>
+<span class="hl-g">d.add_trick('roll over')</span>
+<span class="hl-t">print(d.tricks)</span> <span class="cmt"># Output: ['roll over']</span>
+<span class="hl-a">print(e.tricks)</span> <span class="cmt"># Output: []</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          The instruction <code>Dog('Fido')</code> commands the interpreter to allocate an empty block of memory. The interpreter immediately executes the <code>__init__</code> method. The interpreter injects the new empty object into the <code>self</code> parameter, and injects the string 'Fido' into the <code>name</code> parameter. The interpreter completes the data binding and assigns the finalized object to the variable <code>d</code>. The developer repeats this mechanical sequence to construct 'Buddy' and assigns it to <code>e</code>. The system now contains two independent Instance objects.<br><br>
+          The instruction <code>d.kind</code> initiates a hierarchical memory search. The interpreter scans the isolated <code>d</code> object for the variable <code>kind</code>. Upon failing to locate it within the Instance, the interpreter ascends to the <code>Dog</code> class blueprint, locates the shared string 'canine', and returns it.<br><br>
+          The instruction <code>d.add_trick('roll over')</code> initiates a covert translation. The interpreter automatically reformats this instruction into <code>Dog.add_trick(d, 'roll over')</code>. The interpreter forcibly injects the Instance object <code>d</code> into the <code>self</code> parameter slot of the method. This rigorous architectural mechanism guarantees the interpreter appends 'roll over' exclusively into Fido's internal memory List, completely preserving Buddy's empty List.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s03">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>Iterators and Generators</h2>
+      <p>Engineering objects compatible with chronological loops.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-003 · ARCHITECTURE · ITERATORS</div>
+      <div class="vh-title">Implement __iter__ and __next__ protocols to enable object looping.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Pattern</span><span class="vtag-sep">/</span>
+          <span class="vtag n">__iter__</span><span class="vtag-sep">/</span>
+          <span class="vtag n">yield</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Executing a <code>for</code> loop upon a List commands the interpreter to instantiate an Iterator object behind the scenes. This Iterator object utilizes an internal mechanism to extract the subsequent item sequentially until it transmits a <code>StopIteration</code> signal to terminate the loop. Developers engineer custom loopable objects by manually defining the <code>__iter__()</code> and <code>__next__()</code> methods. However, the Python architecture provides Generators to bypass this manual configuration. Generators represent specialized functions utilizing the <code>yield</code> keyword. Upon executing <code>yield</code>, the interpreter suspends the function, transmits the data outward, freezes the local memory state perfectly, and awaits reactivation.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Generators vs Iterators</div>
+        <div class="code-col-filepath">iterators.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Yielding data automatically</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">def reverse(data):</span>
+    for index in range(len(data)-1, -1, -1):
+<span class="hl-t">        yield data[index]</span>
+
+<span class="hl-g">for char in reverse('golf'):</span>
+<span class="hl-a">    print(char)</span>
+
+<span class="cmt"># Output:</span>
+<span class="cmt"># f</span>
+<span class="cmt"># l</span>
+<span class="cmt"># o</span>
+<span class="cmt"># g</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>iterators.py</code>, the developer establishes a function designated as <code>reverse</code>, requiring a sequence of <code>data</code>.<br><br>
+          Inside the function block, the developer constructs a <code>for</code> loop. The developer configures the <code>range()</code> function parameters to execute a chronological descent, counting backward from the maximum sequence index down to the integer 0.<br><br>
+          The instruction <code>yield data[index]</code> alters the architectural nature of the function entirely. The presence of the <code>yield</code> keyword commands the interpreter to construct a Generator object instead of a standard function.<br><br>
+          The developer executes the external loop: <code>for char in reverse('golf'):</code>. This instruction activates the Generator. The interpreter executes the internal Generator logic until it collides with the preliminary <code>yield</code> instruction. The interpreter ejects the character 'f' outward. The interpreter subsequently freezes the entire function. It preserves the local variables and records the exact mathematical state: the variable <code>index</code> equals 3.<br><br>
+          The external loop receives 'f' and executes the <code>print</code> command. The external loop cycles back and requests the subsequent item. The interpreter unfreezes the Generator. The Generator resumes execution precisely where it paused, iterates the internal loop, subtracts the index, collides with the <code>yield</code> instruction a second time, ejects the character 'l', and freezes again. This mechanical cycle repeats until the internal <code>for</code> loop concludes naturally. Upon conclusion, the Generator automatically broadcasts the <code>StopIteration</code> signal, terminating the external loop seamlessly.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<!-- Practical Exercises Section -->
+<div class="section-block" id="s_ex">
+  <div class="sec-label">
+    <div class="sec-num">04</div>
+    <div class="sec-text">
+      <h2>Practical Exercises</h2>
+      <p>Interactive tasks to verify your understanding of objects and memory state.</p>
+    </div>
+  </div>
+
+  <!-- EASY -->
+  <div class="vuln" id="ex1">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag easy">Level: Easy</div>
+      <div class="vh-title">Exercise 1: Basic Instantiation</div>
+      <div class="plain-body">
+        Task: Utilize the <code>class</code> keyword to define a blueprint named <code>DataStore</code>. Inside the class, define the <code>__init__</code> method. Configure the method to accept two parameters: <code>self</code> and <code>data</code>. Inside the method, bind the incoming <code>data</code> to the instance variable <code>self.payload</code>. Outside the class, instantiate a new object from the blueprint by calling <code>DataStore("system_active")</code> and assign the resulting object to a variable named <code>store_obj</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex1-work')">Open Workspace</button>
+    </div>
+    <div id="ex1-work" class="ex-workspace">
+      <textarea id="ex1-code" class="ex-editor" spellcheck="false"># Define the DataStore class, then create store_obj</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex1')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx1()">Check Answer</button>
+      </div>
+      <div id="ex1-out" class="ex-output">Output will appear here...</div>
+      <div id="ex1-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="vuln" id="ex2">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag medium">Level: Medium</div>
+      <div class="vh-title">Exercise 2: Modifying Instance State</div>
+      <div class="plain-body">
+        Task: Define a class named <code>Bank</code>. In the <code>__init__</code> method (which requires only <code>self</code>), assign the integer <code>0</code> to the instance variable <code>self.balance</code>. Define a secondary method named <code>deposit</code> that accepts <code>self</code> and <code>amount</code>. Inside this method, execute an addition operation to increase <code>self.balance</code> by the <code>amount</code>. Outside the class, instantiate the object and assign it to <code>my_bank</code>. Finally, invoke the <code>deposit</code> method on your object, transmitting the integer <code>50</code> as the argument.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex2-work')">Open Workspace</button>
+    </div>
+    <div id="ex2-work" class="ex-workspace">
+      <textarea id="ex2-code" class="ex-editor" spellcheck="false"># Define the Bank class with deposit method, instantiate, and modify balance</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex2')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx2()">Check Answer</button>
+      </div>
+      <div id="ex2-out" class="ex-output">Output will appear here...</div>
+      <div id="ex2-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- HARD -->
+  <div class="vuln" id="ex3">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag hard">Level: Hard</div>
+      <div class="vh-title">Exercise 3: Constructing a Generator</div>
+      <div class="plain-body">
+        Task: Define a function named <code>countdown</code> that accepts the parameter <code>start</code>. Inside the function, formulate a <code>while</code> loop that executes as long as <code>start</code> is greater than <code>0</code>. Inside the loop block, execute the <code>yield</code> keyword to transmit the current <code>start</code> value. On the subsequent indented line, subtract <code>1</code> from the <code>start</code> variable. Outside the function, construct a sequence by transmitting the generator into the built-in list function: <code>seq = list(countdown(3))</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex3-work')">Open Workspace</button>
+    </div>
+    <div id="ex3-work" class="ex-workspace">
+      <textarea id="ex3-code" class="ex-editor" spellcheck="false"># Define the generator function, then instantiate it into the seq variable</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex3')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx3()">Check Answer</button>
+      </div>
+      <div id="ex3-out" class="ex-output">Output will appear here...</div>
+      <div id="ex3-feedback" class="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">Global vs Nonlocal</td>
+          <td><span class="type-pill t">Advanced</span></td>
+          <td><code>Namespaces</code></td>
+          <td>The developer executes <code>global</code> or <code>nonlocal</code> to prevent the interpreter from instantiating an isolated local variable during an assignment sequence.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed on"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Class Blueprints</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Definitions</code></td>
+          <td>The developer executes <code>class Name:</code> to establish a new structural object type, and defines <code>__init__</code> to populate the preliminary internal memory state.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">The `self` Parameter</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Methods</code></td>
+          <td>The preliminary parameter of any internal class method must evaluate to <code>self</code> to enable the interpreter to identify and manipulate the correct target Instance.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Inheritance</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Class Def</code></td>
+          <td>The developer executes <code>class NewClass(OldClass):</code> to command the interpreter to copy all structural methods and variables from the antecedent blueprint directly into the descendant.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Generators</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Functions</code></td>
+          <td>The developer executes <code>yield</code> instead of <code>return</code> to command the interpreter to freeze the internal memory state and transmit sequence items sequentially.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>Classes</div>
+      <div>5 concepts · Chapter 9</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Documentation</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script type="text/javascript">
+// Diagram Rendering Logic
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538',
+  arrowRight:'\uf061', clockRotate:'\uf1da', alertTriangle:'\uf071',
+  network:'\uf6ff'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a', RED='#b83226';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.fileCode, label: 'Class Blueprint' },
+    { icon: FA.cube, label: 'Create Instance' },
+    { icon: FA.cog, label: 'Call Method', alert: true }
+  ]},
+  flow1: { color: GREEN, steps: [
+    { icon: FA.code, label: 'Call Class Name' },
+    { icon: FA.memory, label: 'Allocate Object' },
+    { icon: FA.cog, label: 'Run __init__(self)', alert: true }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+
+// ==========================================
+// INTERACTIVE EXERCISE ENGINE
+// ==========================================
+
+const exerciseStates = {
+    'ex1': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex2': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex3': { output: '', namespace: {}, executed: false, errorStr: '' }
+};
+
+function toggleEx(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+    }
+    return Sk.builtinFiles["files"][x];
+}
+
+function runEx(id) {
+    var code = document.getElementById(id + "-code").value;
+    var outDiv = document.getElementById(id + "-out");
+    outDiv.innerHTML = '';
+    
+    exerciseStates[id].output = "";
+    exerciseStates[id].namespace = {};
+    exerciseStates[id].executed = true;
+    exerciseStates[id].errorStr = "";
+    
+    Sk.configure({
+        output: function(text) { 
+            exerciseStates[id].output += text;
+            outDiv.innerHTML += text; 
+        },
+        read: builtinRead,
+        __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(module) {
+        exerciseStates[id].namespace = module.$d;
+    }).catch(function(err) {
+        exerciseStates[id].errorStr = err.toString();
+        outDiv.innerHTML = "<span style='color:var(--c-red)'>" + err.toString() + "</span>";
+    });
+}
+
+// Testing Logic - Exercise 1 (Basic Class Instantiation)
+function checkEx1() {
+    let state = exerciseStates['ex1'];
+    let feed = document.getElementById('ex1-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Verify your syntax and indentation.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let objVar = state.namespace["store_obj"];
+    
+    if (!objVar) {
+        feed.innerText = "✗ Incorrect: The Instance 'store_obj' was not found in memory. Ensure you assigned the instantiated object to the variable.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    // Inspect the custom object's dictionary for the payload attribute
+    if (objVar.$d && objVar.$d["payload"] && objVar.$d["payload"].v === "system_active") {
+        feed.innerText = "✓ Correct: The interpreter instantiated the Class blueprint and bound the string data securely to the internal payload variable.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The 'store_obj' Instance exists, but the 'payload' Instance Variable does not contain 'system_active'. Verify your __init__ logic.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 2 (Instance Methods & State Modification)
+function checkEx2() {
+    let state = exerciseStates['ex2'];
+    let feed = document.getElementById('ex2-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Check your method parameters, ensure 'self' is listed first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let objVar = state.namespace["my_bank"];
+    
+    if (!objVar) {
+        feed.innerText = "✗ Incorrect: The Instance 'my_bank' was not found in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (objVar.$d && objVar.$d["balance"] && objVar.$d["balance"].v === 50) {
+        feed.innerText = "✓ Correct: The interpreter executed the internal method and correctly modified the object's active memory state.";
+        feed.className = "feedback success";
+    } else if (objVar.$d && objVar.$d["balance"] && objVar.$d["balance"].v === 0) {
+        feed.innerText = "✗ Incorrect: The balance evaluates to 0. You must invoke the deposit() method on the object and transmit 50 as the argument.";
+        feed.className = "feedback fail";
+    } else {
+        feed.innerText = "✗ Incorrect: The 'balance' Instance Variable does not reflect the correct state. Verify your addition logic inside the method.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 3 (Generators)
+function checkEx3() {
+    let state = exerciseStates['ex3'];
+    let feed = document.getElementById('ex3-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Check your while loop conditions and yield statement.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let seqVar = state.namespace["seq"];
+    
+    if (!seqVar) {
+        feed.innerText = "✗ Incorrect: The variable 'seq' was not found in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    // Verify it is a Skulpt List and check its contents
+    if (seqVar.v && seqVar.v.length === 3) {
+        let v0 = seqVar.v[0].v;
+        let v1 = seqVar.v[1].v;
+        let v2 = seqVar.v[2].v;
+        
+        if (v0 === 3 && v1 === 2 && v2 === 1) {
+            feed.innerText = "✓ Correct: The interpreter successfully suspended execution, yielded the descending sequence, and packed the data into the List.";
+            feed.className = "feedback success";
+            return;
+        }
+    }
+    
+    feed.innerText = "✗ Incorrect: The sequence evaluated to an incorrect mathematical state. Ensure you used yield before subtracting 1.";
+    feed.className = "feedback fail";
+}
+</script>
+</body>
+</html>

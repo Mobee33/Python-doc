@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — Brief Tour of the Standard Library</title>
+
+<!-- Robust Script Loading for Skulpt -->
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" type="text/javascript"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden;margin-bottom:48px}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.exercise{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+
+/* Interactive Exercise Styles */
+.ex-workspace{display:none;padding:32px 36px;background:var(--paper2);border-top:1px solid var(--rule)}
+.ex-workspace.active{display:block}
+.ex-editor{width:100%;height:140px;background:#1a1f2e;color:#fff;font-family:var(--f-mono);padding:16px;border:none;border-radius:4px;margin-bottom:12px;outline:none;resize:vertical}
+.ex-controls{display:flex;gap:12px}
+.ex-btn{padding:10px 20px;border:none;border-radius:4px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.ex-btn.run{background:var(--c-blue);color:#fff}
+.ex-btn.check{background:var(--c-green);color:#fff}
+.ex-btn.start{background:var(--ink);color:#fff;margin-top:20px}
+.ex-output{margin-top:16px;padding:12px;background:#fff;border:1px solid var(--rule);font-family:var(--f-mono);font-size:12px;min-height:40px;white-space:pre-wrap;color:var(--ink2)}
+.feedback{margin-top:12px;font-size:13px;font-weight:600;font-family:var(--f-body)}
+.feedback.success{color:var(--c-green)}.feedback.fail{color:var(--c-red)}
+
+.ex-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-family:var(--f-mono);text-transform:uppercase;margin-bottom:8px}
+.ex-tag.easy{background:var(--c-green);color:#fff}
+.ex-tag.medium{background:var(--c-amber);color:#fff}
+.ex-tag.hard{background:var(--c-red);color:#fff}
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 10</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">Brief Tour of the<br>Standard Library</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">An exhaustive breakdown detailing Python's internal toolkit. This report explains how the interpreter accesses specialized, pre-compiled modules to execute operating system commands, rigorous mathematical operations, and automated verification tests.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">4</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Beginner</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">20 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>os_management.py</span>
+    <span>math_data.py</span>
+    <span>dates_testing.py</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>Python's native structural toolkit for complex operations.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">Globality Context</div>
+      <div class="plain-body">
+        The core Python language handles syntax, logic, and primary data structures. To execute specialized tasks, developers invoke the Standard Library. The Standard Library consists of internal modules engineered to provide extended functionality without requiring external downloads. This report details the <code>os</code> module, which commands the computer's underlying operating system. It details the <code>math</code> and <code>random</code> modules, which interface with C-level language libraries to execute accelerated numerical processing. Furthermore, it details the <code>datetime</code> module for temporal logic, and the <code>doctest</code> module for structural code verification.
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Core Terminology</div>
+      <ul style="list-style:none">
+        <li class="finding-item"><div class="fi-tag b">Standard Library</div><div class="fi-rule"></div><div>A comprehensive collection of pre-written modules installed automatically into the computer's storage alongside the Python interpreter.</div></li>
+        <li class="finding-item"><div class="fi-tag t">Wildcard</div><div class="fi-rule"></div><div>A specialized text character, such as an asterisk, that commands the interpreter to match zero or more arbitrary characters during a directory search.</div></li>
+        <li class="finding-item"><div class="fi-tag g">Test Case</div><div class="fi-rule"></div><div>A sequence of instructions engineered specifically to execute a function and compare the output against a pre-calculated, verified result.</div></li>
+        <li class="finding-item"><div class="fi-tag a">Docstring</div><div class="fi-rule"></div><div>A multi-line text sequence positioned at the immediate start of a function block, utilized by automated tools to extract documentation and test parameters.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">The Standard Library provides specialized memory objects and functions so the developer avoids constructing them from zero.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>OS and File Management</h2>
+      <p>Transmitting commands to the underlying computer hardware.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · SYSTEM · DIRECTORIES</div>
+      <div class="vh-title">Manage physical computer files and execute system-level commands.</div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Low-level OS</div><div class="ic-val" style="color:var(--c-blue)">os module</div></div>
+      <div class="impact-cell"><div class="ic-lbl">High-level Files</div><div class="ic-val" style="color:var(--c-teal)">shutil module</div></div>
+      <div class="impact-cell"><div class="ic-lbl">File Searching</div><div class="ic-val" style="color:var(--c-green)">glob module</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Warning</div><div class="ic-val" style="color:var(--c-red)">Avoid "from os import *"</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The Python interpreter provides tools to transmit signals directly to the computer's primary operating system. The <code>os</code> module enables the interpreter to navigate active directory folders and dispatch terminal commands. The <code>shutil</code> module supplies high-level functions engineered to duplicate and migrate physical files across the hard drive. The <code>glob</code> module permits the interpreter to search directory trees utilizing Wildcards. By importing these modules, the developer constructs scripts that automate manual system operations securely.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">System Management</div>
+        <div class="code-col-filepath">os_management.py</div>
+        <div class="code-col-note" style="margin-top:0;border-top:none;padding-top:0;margin-bottom:14px">
+            <i class="fa-solid fa-circle-info" style="color:var(--c-blue)"></i> Automating terminal tasks
+        </div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">import os</span>
+import shutil
+import glob
+
+<span class="cmt"># Where are we currently?</span>
+current_dir = os.getcwd()
+print(f"Current Directory: {current_dir}")
+<span class="cmt"># Output: Current Directory: C:\Python37</span>
+
+<span class="cmt"># Copy a file</span>
+<span class="hl-g">shutil.copyfile('data.db', 'archive.db')</span>
+
+<span class="cmt"># Find all python files in the directory</span>
+<span class="hl-t">python_files = glob.glob('*.py')</span>
+print(f"Found Python files: {python_files}")
+<span class="cmt"># Output: Found Python files: ['primes.py', 'random.py', 'quote.py']</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>os_management.py</code>, the developer executes the <code>import os</code> instruction. The developer must utilize the <code>import os</code> instruction instead of the <code>from os import *</code> instruction. The <code>os</code> module contains an internal function designated as <code>open()</code>. Extracting all functions directly into the primary Namespace forces the interpreter to overwrite the standard, built-in <code>open()</code> function utilized for file manipulation. This structural collision generates catastrophic execution failures.<br><br>
+          The instruction <code>os.getcwd()</code> invokes the "get current working directory" function. The interpreter queries the active operating system and receives a string mapping the exact folder path housing the executing script.<br><br>
+          The instruction <code>shutil.copyfile()</code> invokes the duplication function. The interpreter processes two string arguments: the origin file name and the target destination name. The interpreter commands the operating system to allocate new physical memory on the hard drive and replicate the binary data sequence.<br><br>
+          The instruction <code>glob.glob('*.py')</code> executes a pattern-matching search. The asterisk character <code>*</code> represents the Wildcard. The interpreter requests the operating system to scan the directory for any file sequence terminating precisely with the characters ".py", aggregating the successful matches into a Python List object.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>Mathematics and Statistics</h2>
+      <p>Performing robust numerical calculations.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · DATA · MATHEMATICS</div>
+      <div class="vh-title">Utilize C-level mathematical functions and randomized data structures.</div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The base Python interpreter evaluates elementary arithmetic. However, advanced calculations necessitate the Standard Library. The <code>math</code> module bridges the interpreter to the underlying, highly optimized C-language libraries to execute trigonometric and logarithmic functions rapidly. The <code>random</code> module generates unpredictable numerical integers and executes random extractions from sequential containers. The <code>statistics</code> module processes arrays of data to calculate mathematical properties, such as identifying the precise median boundary within a dataset.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Numerical Tools</div>
+        <div class="code-col-filepath">math_data.py</div>
+        <div class="code-col-note" style="margin-top:0;border-top:none;padding-top:0;margin-bottom:14px">
+            <i class="fa-solid fa-circle-info" style="color:var(--c-blue)"></i> Advanced calculations
+        </div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">import math</span>
+import random
+import statistics
+
+<span class="cmt"># Mathematical constants and functions</span>
+cos_val = math.cos(math.pi / 4)
+print(f"Cosine value: {cos_val}")
+<span class="cmt"># Output: Cosine value: 0.7071067811865476</span>
+
+<span class="cmt"># Random selection from a list</span>
+fruits = ['apple', 'pear', 'banana']
+<span class="hl-t">chosen_fruit = random.choice(fruits)</span>
+print(f"Randomly chosen: {chosen_fruit}")
+<span class="cmt"># Output: Randomly chosen: apple</span>
+
+<span class="cmt"># Basic statistical analysis</span>
+data = [2.75, 1.75, 1.25, 0.25, 0.5, 1.25, 3.5]
+<span class="hl-g">median_val = statistics.median(data)</span>
+print(f"Median value: {median_val}")
+<span class="cmt"># Output: Median value: 1.25</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>math_data.py</code>, the developer imports the numerical modules to expand the Namespace.<br><br>
+          The instruction <code>math.pi</code> accesses an immutable Float constant stored within the module's architecture. The interpreter calculates the division and transmits the result into the <code>math.cos()</code> function. The interpreter executes the C-level geometry logic and returns the resulting Float.<br><br>
+          The instruction <code>random.choice(fruits)</code> transmits a populated List object into the randomizer function. The interpreter evaluates the total structural length of the sequence, generates an unpredictable numerical index within that boundary, extracts the string residing at that exact index, and returns it. This architectural design eliminates the necessity for the developer to engineer custom index-generation logic.<br><br>
+          The instruction <code>statistics.median(data)</code> transmits a sequence of Float values. The interpreter processes the sequence, executes an internal sorting algorithm to reorganize the data chronologically, locates the exact central value mathematically, and outputs the result.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s03">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>Dates and Times</h2>
+      <p>Formatting and calculating temporal data securely.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-003 · DATA · DATETIME</div>
+      <div class="vh-title">Instantiate, format, and execute arithmetic upon calendar object structures.</div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Engineering temporal logic presents extreme architectural difficulty due to inconsistent month durations and leap year protocols. The <code>datetime</code> module eliminates this complexity by providing specialized Object Classes engineered specifically for temporal data. The interpreter queries the hardware clock to capture the current chronological state. The developer executes internal formatting methods to translate this state into a human-readable text sequence. Furthermore, the developer executes mathematical subtraction between two isolated date objects. The interpreter handles the underlying calendar logic automatically, outputting the exact physical duration separating the two timestamps.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Temporal Operations</div>
+        <div class="code-col-filepath">dates_testing.py</div>
+        <div class="code-col-note" style="margin-top:0;border-top:none;padding-top:0;margin-bottom:14px">
+            <i class="fa-solid fa-circle-check" style="color:var(--c-green)"></i> Safe calendar math
+        </div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">from datetime import date</span>
+
+<span class="cmt"># Get the exact current date from the computer</span>
+<span class="hl-t">now = date.today()</span>
+print(f"Raw date object: {now}")
+<span class="cmt"># Output: Raw date object: 2023-10-25 (Example date)</span>
+
+<span class="cmt"># Format the date into a custom string</span>
+formatted = now.strftime("%m-%d-%y. %d %b %Y is a %A on the %d day of %B.")
+print(formatted)
+<span class="cmt"># Output: 10-25-23. 25 Oct 2023 is a Wednesday on the 25 day of October.</span>
+
+<span class="cmt"># Calendar arithmetic</span>
+<span class="hl-g">birthday = date(1964, 7, 31)</span>
+age = now - birthday
+print(f"Age in days: {age.days}")
+<span class="cmt"># Output: Age in days: 21636</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>dates_testing.py</code>, the instruction <code>from datetime import date</code> commands the interpreter to extract the <code>date</code> Class blueprint directly into the primary Namespace. This Class structure organizes data into year, month, and day integer categories.<br><br>
+          The instruction <code>date.today()</code> executes a method that requests the current chronological state from the operating system's internal clock. The interpreter instantiates a populated date object in memory and assigns it to the variable <code>now</code>.<br><br>
+          The instruction <code>now.strftime()</code> invokes the "string format time" method attached to the instance object. The developer transmits a string composed of percentage codes. The <code>%A</code> code commands the interpreter to inject the full textual weekday name. The <code>%Y</code> code commands the extraction of the four-digit year. The interpreter translates the object data into a continuous text sequence.<br><br>
+          The instruction <code>date(1964, 7, 31)</code> instantiates a specific historical object. The instruction <code>now - birthday</code> executes a mathematical subtraction operator. Because the interpreter recognizes both operands as temporal objects, it evaluates the duration between them, accounting for all leap years mechanically. The interpreter instantiates a new <code>timedelta</code> object. The developer accesses the <code>.days</code> internal attribute to extract the final integer result.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s04">
+  <div class="sec-label">
+    <div class="sec-num">04</div>
+    <div class="sec-text">
+      <h2>Quality Control</h2>
+      <p>Automating verification procedures within the software architecture.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-004 · ARCHITECTURE · TESTING</div>
+      <div class="vh-title">Engineer automated verification sequences to guarantee code logic integrity.</div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Professional software architecture relies upon automated testing to guarantee functions evaluate mathematical and logical conditions accurately. The Standard Library provides the <code>doctest</code> module to execute rudimentary verifications. The module scans the Docstrings embedded within function blocks. It identifies text sequences formatted to mimic interactive terminal sessions. The interpreter extracts this text, executes the instructions in an isolated environment, and compares the resulting output against the expected value documented by the developer. This mechanical process alerts developers instantly if structural changes introduce calculation errors.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Automated Verification</div>
+        <div class="code-col-filepath">dates_testing.py</div>
+        <div class="code-col-note" style="margin-top:0;border-top:none;padding-top:0;margin-bottom:14px">
+            <i class="fa-solid fa-circle-check" style="color:var(--c-green)"></i> Preventing future bugs
+        </div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">def average(values):</span>
+    <span class="hl-t">"""Computes the arithmetic mean of a list of numbers.</span>
+
+<span class="hl-t">    >>> print(average([20, 30, 70]))</span>
+<span class="hl-t">    40.0</span>
+<span class="hl-t">    """</span>
+    return sum(values) / len(values)
+
+<span class="hl-g">import doctest</span>
+<span class="hl-g">doctest.testmod()</span>
+<span class="cmt"># If the code works correctly, this runs silently.</span>
+<span class="cmt"># If someone breaks the function, this will print an error report.</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>dates_testing.py</code>, the developer establishes a function named <code>average</code>.<br><br>
+          The sequence enclosed in triple quotes constitutes the Docstring. The developer writes structural text describing the function's purpose. Crucially, the developer appends an exact replica of an interactive terminal command: <code>>>> print(average([20, 30, 70]))</code>. Beneath this command, the developer types the verified, expected mathematical output: <code>40.0</code>.<br><br>
+          At the conclusion of the file, the developer executes <code>import doctest</code> followed by <code>doctest.testmod()</code>.<br><br>
+          The <code>testmod()</code> function commands the interpreter to scan the entire module file mechanically. The interpreter locates the Docstring and extracts the simulated prompt. The interpreter allocates memory, executes <code>average([20, 30, 70])</code> in the background, and captures the resulting Float. The interpreter executes an equality evaluation, comparing the calculated result against the <code>40.0</code> string documented in the file. If the equality check evaluates to True, the function passes and the terminal remains silent. If a subsequent developer accidentally alters the mathematical logic inside the function, the equality check evaluates to False, and the interpreter instantly generates a Traceback failure report.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<!-- Practical Exercises Section -->
+<div class="section-block" id="s_ex">
+  <div class="sec-label">
+    <div class="sec-num">05</div>
+    <div class="sec-text">
+      <h2>Practical Exercises</h2>
+      <p>Interactive tasks to verify your understanding of standard library modules.</p>
+    </div>
+  </div>
+
+  <!-- EASY -->
+  <div class="vuln" id="ex1">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag easy">Level: Easy</div>
+      <div class="vh-title">Exercise 1: Basic Mathematical Execution</div>
+      <div class="plain-body">
+        Task: Utilize the <code>import</code> keyword to load the <code>math</code> module into the Namespace. On the subsequent line, invoke the <code>math.factorial()</code> function, transmitting the integer <code>5</code> as the argument. Assign the resulting mathematical calculation to a variable named <code>fact_5</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex1-work')">Open Workspace</button>
+    </div>
+    <div id="ex1-work" class="ex-workspace">
+      <textarea id="ex1-code" class="ex-editor" spellcheck="false"># Import the math module and execute the factorial function</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex1')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx1()">Check Answer</button>
+      </div>
+      <div id="ex1-out" class="ex-output">Output will appear here...</div>
+      <div id="ex1-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="vuln" id="ex2">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag medium">Level: Medium</div>
+      <div class="vh-title">Exercise 2: Controlled Randomization</div>
+      <div class="plain-body">
+        Task: Import the <code>random</code> module. To guarantee deterministic output for this test, execute <code>random.seed(10)</code> on the first line. On the next line, invoke the <code>random.randint()</code> function, transmitting <code>1</code> and <code>100</code> as the boundary parameters. Assign the generated integer to a variable named <code>lucky_num</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex2-work')">Open Workspace</button>
+    </div>
+    <div id="ex2-work" class="ex-workspace">
+      <textarea id="ex2-code" class="ex-editor" spellcheck="false"># Import random, set the seed, and generate the integer</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex2')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx2()">Check Answer</button>
+      </div>
+      <div id="ex2-out" class="ex-output">Output will appear here...</div>
+      <div id="ex2-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- HARD -->
+  <div class="vuln" id="ex3">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag hard">Level: Hard</div>
+      <div class="vh-title">Exercise 3: Mathematical Iteration</div>
+      <div class="plain-body">
+        Task: Import the <code>math</code> module. Instantiate a List named <code>numbers</code> containing three integers: <code>16, 25, 36</code>. Construct a List Comprehension enclosed in square brackets. Formulate the comprehension to iterate through the <code>numbers</code> List, execute the <code>math.sqrt()</code> function upon each extracted integer, and deposit the resulting floats into a new sequence. Assign this final sequence to a variable named <code>roots</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex3-work')">Open Workspace</button>
+    </div>
+    <div id="ex3-work" class="ex-workspace">
+      <textarea id="ex3-code" class="ex-editor" spellcheck="false"># Import math, define the list, and construct the comprehension</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex3')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx3()">Check Answer</button>
+      </div>
+      <div id="ex3-out" class="ex-output">Output will appear here...</div>
+      <div id="ex3-feedback" class="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">OS Module</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>System</code></td>
+          <td>The developer executes <code>import os</code> to interact with the underlying hardware file system directly.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Math & Statistics</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Numerical</code></td>
+          <td>The interpreter accesses pre-compiled C-level libraries utilizing <code>math</code> and <code>statistics</code> to accelerate robust calculations.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Datetime</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Temporal</code></td>
+          <td>The developer utilizes <code>datetime</code> objects to automate complex calendar arithmetic and execute precise string formatting.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Automated Testing</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Quality</code></td>
+          <td>The interpreter executes <code>doctest</code> to scan internal function text, simulate execution, and verify logical integrity automatically.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>Brief Tour of the Standard Library</div>
+      <div>4 concepts · Chapter 10</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Documentation</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script type="text/javascript">
+// Diagram Rendering Logic
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538',
+  arrowRight:'\uf061', clockRotate:'\uf1da', alertTriangle:'\uf071',
+  network:'\uf6ff'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a', RED='#b83226';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.code, label: 'Standard Code' },
+    { icon: FA.plug, label: 'Import Module' },
+    { icon: FA.shieldCheck, label: 'Robust Operation', alert: true }
+  ]},
+  flow1: { color: BLUE, steps: [
+    { icon: FA.code, label: 'Python Script' },
+    { icon: FA.plug, label: 'OS Module Bridge' },
+    { icon: FA.server, label: 'Operating System', alert: true }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+
+// ==========================================
+// INTERACTIVE EXERCISE ENGINE
+// ==========================================
+
+const exerciseStates = {
+    'ex1': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex2': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex3': { output: '', namespace: {}, executed: false, errorStr: '' }
+};
+
+function toggleEx(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+    }
+    return Sk.builtinFiles["files"][x];
+}
+
+function runEx(id) {
+    var code = document.getElementById(id + "-code").value;
+    var outDiv = document.getElementById(id + "-out");
+    outDiv.innerHTML = '';
+    
+    exerciseStates[id].output = "";
+    exerciseStates[id].namespace = {};
+    exerciseStates[id].executed = true;
+    exerciseStates[id].errorStr = "";
+    
+    Sk.configure({
+        output: function(text) { 
+            exerciseStates[id].output += text;
+            outDiv.innerHTML += text; 
+        },
+        read: builtinRead,
+        __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(module) {
+        exerciseStates[id].namespace = module.$d;
+    }).catch(function(err) {
+        exerciseStates[id].errorStr = err.toString();
+        outDiv.innerHTML = "<span style='color:var(--c-red)'>" + err.toString() + "</span>";
+    });
+}
+
+// Testing Logic - Exercise 1 (math.factorial)
+function checkEx1() {
+    let state = exerciseStates['ex1'];
+    let feed = document.getElementById('ex1-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Ensure you imported the math module.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let mathMod = state.namespace["math"];
+    let resultVar = state.namespace["fact_5"];
+    
+    if (!mathMod) {
+        feed.innerText = "✗ Incorrect: The 'math' module was not found. Did you use the 'import' keyword?";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (resultVar && resultVar.v === 120) {
+        feed.innerText = "✓ Correct: The interpreter accessed the math module and executed the internal factorial logic accurately.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The 'fact_5' variable does not evaluate to 120. Verify your calculation.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 2 (random.randint)
+function checkEx2() {
+    let state = exerciseStates['ex2'];
+    let feed = document.getElementById('ex2-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Ensure you imported random.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let randomMod = state.namespace["random"];
+    let numVar = state.namespace["lucky_num"];
+    
+    if (!randomMod) {
+        feed.innerText = "✗ Incorrect: The 'random' module was not imported.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (numVar && typeof numVar.v === 'number' && numVar.v >= 1 && numVar.v <= 100) {
+        feed.innerText = "✓ Correct: The interpreter successfully extracted the randomized integer within the specified boundary constraints.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The 'lucky_num' variable does not evaluate to a valid integer between 1 and 100.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 3 (Math + List Comprehension)
+function checkEx3() {
+    let state = exerciseStates['ex3'];
+    let feed = document.getElementById('ex3-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ".";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let mathMod = state.namespace["math"];
+    let rootsVar = state.namespace["roots"];
+    
+    if (!mathMod) {
+        feed.innerText = "✗ Incorrect: The 'math' module was not found.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (!rootsVar) {
+        feed.innerText = "✗ Incorrect: The variable 'roots' was not instantiated.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (rootsVar.v && rootsVar.v.length === 3) {
+        let v0 = rootsVar.v[0].v;
+        let v1 = rootsVar.v[1].v;
+        let v2 = rootsVar.v[2].v;
+        
+        if (v0 === 4.0 && v1 === 5.0 && v2 === 6.0) {
+            feed.innerText = "✓ Correct: The interpreter executed the comprehension, iterating through the list and processing the square roots seamlessly.";
+            feed.className = "feedback success";
+            return;
+        }
+    }
+    
+    feed.innerText = "✗ Incorrect: The 'roots' sequence does not evaluate to exactly [4.0, 5.0, 6.0]. Check your mathematical logic.";
+    feed.className = "feedback fail";
+}
+</script>
+</body>
+</html>

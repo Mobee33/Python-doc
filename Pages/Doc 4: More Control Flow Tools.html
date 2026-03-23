@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — More Control Flow Tools</title>
+
+<!-- Robust Script Loading for Skulpt -->
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" type="text/javascript"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-list{list-style:none}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.finding-item:last-child{border:none;padding-bottom:0}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.concept-list{list-style:none}
+.ci{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.55;align-items:flex-start}
+.ci:last-child{border:none;padding-bottom:0}
+.ci-num{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;margin-top:3px}
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.gotcha{background:var(--c-amber)}
+.vuln-stripe.pattern{background:var(--c-green)}
+.vuln-stripe.advanced{background:var(--c-teal)}
+.vuln-stripe.exercise{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.vh-row{display:flex;justify-content:space-between;align-items:flex-end}
+.vh-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vtag{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.vtag.b{color:var(--c-blue)}.vtag.t{color:var(--c-teal)}.vtag.g{color:var(--c-green)}.vtag.a{color:var(--c-amber)}.vtag.n{color:var(--ink4)}
+.vtag-sep{color:var(--rule);font-family:var(--f-mono)}
+.cvss-box{text-align:right;flex-shrink:0}
+.cvss-val{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.cvss-val.b{color:var(--c-blue)}.cvss-val.t{color:var(--c-teal)}.cvss-val.a{color:var(--c-amber)}
+.cvss-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-top:4px}
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.ic-val.b{color:var(--c-blue)}.ic-val.t{color:var(--c-teal)}.ic-val.g{color:var(--c-green)}.ic-val.a{color:var(--c-amber)}.ic-val.r{color:var(--c-red)}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.plain-body strong{color:var(--ink);font-weight:600}
+.plain-body code{font-family:var(--f-mono);font-size:13px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-block-label{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;margin-top:16px}
+.code-block-label:first-of-type{margin-top:0}
+.code-col-verdict{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.code-col-verdict.note{color:var(--c-blue)}.code-col-verdict.bad{color:var(--c-red)}.code-col-verdict.good{color:var(--c-green)}
+.code-col-verdict.gotcha{color:var(--c-amber)}
+.code-col-verdict.advanced{color:var(--c-teal)}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.code-wrap{overflow:hidden;border:1px solid var(--rule)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .kw{color:#e07878}pre .fn{color:#79b5d4}pre .str{color:#99c5a0}pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+.two-context{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.ctx-col{padding:24px 36px;border-right:1px solid var(--paper2)}.ctx-col:last-child{border-right:none}
+.ctx-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+.ctx-kicker.b{color:var(--c-blue)}.ctx-kicker.t{color:var(--c-teal)}.ctx-kicker.a{color:var(--c-amber)}
+.ctx-body{font-size:15px;color:var(--ink2);line-height:1.75}
+.ctx-body code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px}
+
+/* Interactive Exercise Styles */
+.ex-workspace{display:none;padding:32px 36px;background:var(--paper2);border-top:1px solid var(--rule)}
+.ex-workspace.active{display:block}
+.ex-editor{width:100%;height:160px;background:#1a1f2e;color:#fff;font-family:var(--f-mono);padding:16px;border:none;border-radius:4px;margin-bottom:12px;outline:none;resize:vertical}
+.ex-controls{display:flex;gap:12px}
+.ex-btn{padding:10px 20px;border:none;border-radius:4px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.ex-btn.run{background:var(--c-blue);color:#fff}
+.ex-btn.check{background:var(--c-green);color:#fff}
+.ex-btn.start{background:var(--ink);color:#fff;margin-top:20px}
+.ex-output{margin-top:16px;padding:12px;background:#fff;border:1px solid var(--rule);font-family:var(--f-mono);font-size:12px;min-height:40px;white-space:pre-wrap;color:var(--ink2)}
+.feedback{margin-top:12px;font-size:13px;font-weight:600;font-family:var(--f-body)}
+.feedback.success{color:var(--c-green)}.feedback.fail{color:var(--c-red)}
+
+.ex-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-family:var(--f-mono);text-transform:uppercase;margin-bottom:8px}
+.ex-tag.easy{background:var(--c-green);color:#fff}
+.ex-tag.medium{background:var(--c-amber);color:#fff}
+.ex-tag.hard{background:var(--c-red);color:#fff}
+
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+@media(max-width:900px){
+  .page,.cover{padding:0 28px}
+  .summary-grid,.code-section,.two-context{grid-template-columns:1fr}
+  .code-col-side,.ctx-col{border-right:none;border-bottom:1px solid var(--paper2)}
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 4</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">More Control Flow<br>Tools</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">A methodical breakdown detailing how programs make decisions, repeat actions, and bundle code into reusable units. This report explains the core tools that direct the execution path of your Python application.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">7</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Mixed</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">25 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>interactive_prompt.py</span>
+    <span>script.py</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>Directing the path your code takes during execution.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">Globality Context</div>
+      <div class="plain-body">
+        A computer program reads files from top to bottom. Control Flow refers to the specific tools that allow a program to skip lines, jump back to previous lines, or choose entirely different paths based on active data. This report covers Conditional Statements, which act as crossroads. It covers For Loops, which instruct the computer to process collections of data systematically. It also covers Functions, which are named storage containers that hold blocks of code. Functions allow the developer to write logic once and execute it multiple times from anywhere in the file.
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Core Terminology</div>
+      <ul style="list-style:none">
+        <li class="finding-item"><div class="fi-tag b">Boolean</div><div class="fi-rule"></div><div>A specific data type that can only hold one of two possible values: True or False.</div></li>
+        <li class="finding-item"><div class="fi-tag t">Iteration</div><div class="fi-rule"></div><div>The physical process of the computer moving through a collection of items, evaluating them one at a time.</div></li>
+        <li class="finding-item"><div class="fi-tag g">Argument</div><div class="fi-rule"></div><div>The actual piece of data you pass into a function when you call it, such as a specific number or string.</div></li>
+        <li class="finding-item"><div class="fi-tag a">Parameter</div><div class="fi-rule"></div><div>The variable name defined inside the function's declaration that receives and holds the incoming Argument.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">Control flow tools like loops and conditionals direct the program's execution path.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>Conditional Statements</h2>
+      <p>Executing code based on a condition.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · LOGIC · IF-STATEMENT</div>
+      <div class="vh-title">Use if, elif, and else to create branching paths in your code.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Condition</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Branching</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">First Check</div><div class="ic-val b">if</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Additional Checks</div><div class="ic-val t">elif</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Fallback</div><div class="ic-val g">else</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Equality Test</div><div class="ic-val a">==</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        An <code>if</code> statement commands the program to make decisions. The interpreter evaluates a specific condition. If the condition results in a Boolean True, the interpreter executes the indented block of code immediately following it. The developer provides subsequent conditional checks utilizing the <code>elif</code> keyword, which abbreviates "else if". Finally, the developer provides a default code block utilizing the <code>else</code> keyword. The interpreter executes the <code>else</code> block exclusively if all preceding conditional checks resulted in a Boolean False.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Decision Flow</div>
+      <div class="diag-caption">The program checks each condition in order and executes the first one that is true.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow1" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Code Branching</div>
+        <div class="code-col-filepath">interactive_prompt.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Conditional Execution</div>
+        <div class="code-wrap"><pre>
+>>> x = 42
+<span class="hl-b">>>> if x < 0:</span>
+...     print('Negative')
+<span class="hl-t">... elif x == 0:</span>
+...     print('Zero')
+<span class="hl-g">... else:</span>
+...     print('More')
+... 
+More</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>interactive_prompt.py</code>, the user binds the integer value 42 to the variable <code>x</code>.<br><br>
+          The instruction <code>if x < 0:</code> initiates the conditional branching block. The interpreter evaluates the expression "is 42 less than 0". The evaluation produces a False Boolean. Consequently, the interpreter skips the indented instruction <code>print('Negative')</code> entirely.<br><br>
+          The instruction <code>elif x == 0:</code> introduces a secondary condition. The double equals <code>==</code> represents the equality operator. It tests if the two values are mathematically identical. The evaluation "is 42 exactly equal to 0" produces a False Boolean. The interpreter skips the <code>print('Zero')</code> instruction.<br><br>
+          The instruction <code>else:</code> serves as the final fallback mechanism. It requires no condition. The interpreter detects that all previous evaluations failed. It proceeds into the indented block and executes <code>print('More')</code>, transmitting the text to the display.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>For Loops and Range</h2>
+      <p>Repeating actions for a sequence of items.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · LOGIC · ITERATION</div>
+      <div class="vh-title">Use a for loop to process each item in a collection one by one.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">for</span><span class="vtag-sep">/</span>
+          <span class="vtag n">range</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Loop Keyword</div><div class="ic-val b">for</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Collection</div><div class="ic-val t">Sequence (e.g., list)</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Current Item</div><div class="ic-val g">Loop variable</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Number Generation</div><div class="ic-val a">range()</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A <code>for</code> loop commands the computer to execute a block of code a specific number of times. The interpreter requires a sequence, such as a List of strings, to operate. The interpreter extracts the first item from the sequence, assigns it to a temporary loop variable, and executes the indented block. It repeats this extraction and execution cycle until the sequence is entirely empty. Developers combine <code>for</code> loops with the <code>range()</code> function. The <code>range()</code> function generates an ascending sequence of numbers rapidly, providing a systematic counter for the loop.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">For Loop Flow</div>
+      <div class="diag-caption">The loop takes the next item from the sequence, processes it in the body, and repeats until empty.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow2" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Iteration Examples</div>
+        <div class="code-col-filepath">interactive_prompt.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Looping Over Collections</div>
+        
+        <div class="code-block-label">Looping over a list</div>
+        <div class="code-wrap"><pre>
+>>> words = ['cat', 'window', 'defenestrate']
+<span class="hl-b">>>> for w in words:</span>
+...     print(w, len(w))
+...
+cat 3
+window 6
+defenestrate 12</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>interactive_prompt.py</code>, the user defines a List containing three text strings. The interpreter binds this container to the variable <code>words</code>.<br><br>
+          The instruction <code>for w in words:</code> initiates the iteration process. The interpreter accesses the <code>words</code> List. During the first cycle, it extracts the string 'cat' and assigns it to the temporary variable name <code>w</code>. It executes the indented code block, printing the string and its total character length. During the second cycle, it extracts 'window', overwrites <code>w</code> with this new value, and repeats the print block. The interpreter terminates the loop once it processes the final item.
+        </div>
+
+        <div class="code-block-label">Looping with range()</div>
+        <div class="code-wrap"><pre>
+<span class="hl-g">>>> for i in range(5):</span>
+...     print(i)
+...
+0
+1
+2
+3
+4</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          The <code>range(5)</code> function does not create a List in the computer's memory. Creating a massive List would consume unnecessary RAM. Instead, <code>range()</code> creates a specialized object that generates mathematical integers incrementally. It calculates the next number only when the loop explicitly requests it.<br><br>
+          The instruction <code>for i in range(5):</code> requests the first number. The range object generates 0. The interpreter assigns 0 to the variable <code>i</code> and executes the print instruction. The cycle repeats. The range object generates numbers up to, but strictly excluding, the boundary number 5. The loop terminates after printing the integer 4.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s03">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>Loop Modifiers</h2>
+      <p>Altering the natural flow of a loop.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe gotcha"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-003 · LOGIC · LOOP-CONTROL</div>
+      <div class="vh-title">Change a loop's behavior with break, continue, and else.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag a">Gotcha</span><span class="vtag-sep">/</span>
+          <span class="vtag n">break</span><span class="vtag-sep">/</span>
+          <span class="vtag n">else</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val a">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Stop Loop Entirely</div><div class="ic-val r">break</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Skip One Iteration</div><div class="ic-val a">continue</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Run if Loop Finishes</div><div class="ic-val g">else</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Common Misunderstanding</div><div class="ic-val a">`else` is for the loop, not `if`</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Python provides explicit commands to interrupt the standard iteration cycle. The <code>break</code> statement forces the interpreter to abandon the loop entirely. The <code>continue</code> statement forces the interpreter to abandon the current cycle and jump immediately to the next item in the sequence. Python also provides an <code>else</code> clause specifically designed for loops. The interpreter executes the indented block beneath the loop's <code>else</code> clause if, and only if, the loop exhausted its entire sequence without encountering a <code>break</code> statement.
+      </div>
+    </div>
+
+    <div class="code-section full">
+        <div class="code-col-side">
+            <div class="code-col-kicker">Loop Control Examples</div>
+            <div class="code-col-filepath">interactive_prompt.py</div>
+            <div class="code-col-verdict gotcha"><i class="fa-solid fa-triangle-exclamation"></i>Altering Loop Flow</div>
+
+            <div class="code-block-label">Using `break` and the loop's `else`</div>
+            <div class="code-wrap"><pre>
+>>> for n in range(2, 10):
+...     for x in range(2, n):
+...         if n % x == 0:
+...             print(n, 'equals', x, '*', n//x)
+<span class="hl-a">...             break</span>
+<span class="hl-g">...     else:</span>
+...         print(n, 'is a prime number')
+...</pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                In <code>interactive_prompt.py</code>, the user writes an outer loop that generates integers from 2 to 9, assigning each to variable <code>n</code>. The user writes an inner loop that generates integers from 2 up to <code>n</code>, assigning each to variable <code>x</code>. The logic tests for prime numbers.<br><br>
+                The conditional statement <code>if n % x == 0:</code> uses the modulo operator to determine if <code>x</code> divides into <code>n</code> perfectly. If the remainder is zero, the interpreter prints the factors and executes the <code>break</code> statement. The <code>break</code> statement commands the interpreter to immediately terminate the inner <code>for x</code> loop. The interpreter then proceeds back up to the outer <code>for n</code> loop to evaluate the next number.<br><br>
+                The <code>else:</code> clause shares the exact indentation level as the inner <code>for x</code> loop. It does not belong to the <code>if</code> statement. The interpreter executes the <code>else</code> block only if the inner loop evaluates every possible factor without ever triggering the <code>break</code> statement. This guarantees that <code>n</code> is a prime number.
+            </div>
+
+            <div class="code-block-label">Using `continue`</div>
+            <div class="code-wrap"><pre>
+>>> for num in range(2, 10):
+...     if num % 2 == 0:
+...         print("Found an even number", num)
+<span class="hl-t">...         continue</span>
+...     print("Found a number", num)</pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The interpreter generates numbers from 2 to 9, assigning them to the variable <code>num</code>.<br><br>
+                The conditional block checks if the number is even. If the number is even, the interpreter prints the even message and executes the <code>continue</code> statement. The <code>continue</code> statement commands the interpreter to abort the current cycle. The interpreter skips the final <code>print</code> instruction, jumps to the top of the loop, requests the next integer from the <code>range()</code> generator, and starts the cycle again.
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s04">
+  <div class="sec-label">
+    <div class="sec-num">04</div>
+    <div class="sec-text">
+      <h2>The `pass` Statement</h2>
+      <p>A statement that does nothing.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-004 · SYNTAX · PLACEHOLDER</div>
+      <div class="vh-title">Use the pass statement as a syntactic placeholder.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Pattern</span><span class="vtag-sep">/</span>
+          <span class="vtag n">pass</span><span class="vtag-sep">/</span>
+          <span class="vtag n">structure</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+    
+    <div class="plain-summary" style="border:none;">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The <code>pass</code> statement functions as a null operation. It commands the interpreter to perform absolutely no action. Developers utilize <code>pass</code> strictly to satisfy Python's structural requirements. The Python parser mandates that an indented block of code must immediately follow a statement ending in a colon, such as a loop or an <code>if</code> condition. If a developer outlines a structure but defers writing the internal logic, they insert the <code>pass</code> statement to prevent the parser from throwing a Syntax Error.
+      </div>
+    </div>
+    
+    <div class="code-section full">
+        <div class="code-col-side">
+            <div class="code-col-kicker">Placeholder Examples</div>
+            <div class="code-col-filepath">interactive_prompt.py</div>
+            <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Syntactic Requirement</div>
+
+            <div class="code-wrap"><pre>
+<span class="cmt"># An infinite loop that does nothing, waiting for a keyboard interrupt</span>
+>>> while True:
+<span class="hl-b">...     pass</span>
+...
+
+<span class="cmt"># A minimal class definition</span>
+>>> class MyEmptyClass:
+<span class="hl-b">...     pass</span>
+...
+
+<span class="cmt"># A function that is not yet implemented</span>
+>>> def initlog(*args):
+<span class="hl-b">...     pass </span><span class="cmt"># Remember to implement this!</span>
+...</pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                In <code>interactive_prompt.py</code>, the user types <code>while True:</code>. The parser demands an indented block. The user supplies <code>pass</code>. The interpreter loops infinitely, doing nothing, until the user provides a manual interruption signal.<br><br>
+                The <code>class</code> and <code>def</code> keywords establish new logical structures. By inserting <code>pass</code>, the developer satisfies the parser. The interpreter processes the empty structures successfully, allowing the developer to test the surrounding code architecture before writing the internal logic.
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s05">
+  <div class="sec-label">
+    <div class="sec-num">05</div>
+    <div class="sec-text">
+      <h2>Defining Functions</h2>
+      <p>Creating reusable blocks of code.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-005 · STRUCTURE · FUNCTIONS</div>
+      <div class="vh-title">Use the 'def' keyword to define a named, reusable procedure.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">def</span><span class="vtag-sep">/</span>
+          <span class="vtag n">return</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Keyword</div><div class="ic-val b">def</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Inputs</div><div class="ic-val t">Parameters</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Documentation</div><div class="ic-val a">Docstring</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Output</div><div class="ic-val g">return</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A Function is an independent, named container that stores a specific sequence of instructions. Developers write a function once and command the interpreter to execute it multiple times from different locations in the file. The developer initiates a function using the <code>def</code> keyword. The developer specifies internal variables, known as Parameters, within parentheses to receive external data. The function manipulates this data internally. The function transmits a final value back to the main program using the <code>return</code> keyword.
+      </div>
+    </div>
+
+    <div class="code-section">
+      <div class="code-col-side">
+        <div class="code-col-kicker">A function that prints</div>
+        <div class="code-col-filepath">script.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Procedure</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">def fib(n):</span>
+<span class="hl-g">    """Print a Fibonacci series up to n."""</span>
+    a, b = 0, 1
+    while a < n:
+        print(a, end=' ')
+        a, b = b, a+b
+    print()
+
+<span class="hl-t">fib(2000)</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>script.py</code>, the instruction <code>def fib(n):</code> commands the interpreter to create a new function object in memory. It assigns the name <code>fib</code> to this object. It defines a Parameter named <code>n</code>, which will capture any data transmitted to the function.<br><br>
+          The sequence wrapped in triple quotes is a Docstring. The interpreter stores this string as an internal attribute of the function object. Automated software tools scan this attribute to generate technical manuals for the developer.<br><br>
+          The indented instructions define the executable body. The interpreter memorizes these instructions but does not execute them yet.<br><br>
+          The instruction <code>fib(2000)</code> commands the interpreter to locate the function object in memory and execute it. The integer 2000 represents the Argument. The interpreter binds the Argument 2000 to the Parameter <code>n</code> and processes the internal loop.
+        </div>
+      </div>
+      <div class="code-col-side">
+        <div class="code-col-kicker">A function that returns</div>
+        <div class="code-col-filepath">script.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Returning a value</div>
+        <div class="code-wrap"><pre>
+def fib2(n):
+    """Return a list containing the Fibonacci series."""
+    result = []
+    a, b = 0, 1
+    while a < n:
+        result.append(a)
+        a, b = b, a+b
+<span class="hl-a">    return result</span>
+
+f100 = fib2(100)</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>script.py</code>, the user defines a modified function named <code>fib2</code>. Instead of transmitting data to the visual display using <code>print</code>, the function initializes an empty List named <code>result</code>. Inside the loop, it appends each calculated integer to this List container.<br><br>
+          The instruction <code>return result</code> commands the interpreter to terminate the function immediately. The interpreter extracts the populated List from the function's internal memory and transmits it back to the exact location where the function was originally invoked.<br><br>
+          The instruction <code>f100 = fib2(100)</code> invokes the function. The interpreter executes the logic, receives the transmitted List, and binds the List object to the variable name <code>f100</code> in the main program's memory.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s06">
+  <div class="sec-label">
+    <div class="sec-num">06</div>
+    <div class="sec-text">
+      <h2>Advanced Functions</h2>
+      <p>Defining functions with more flexibility.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe advanced"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-006 · STRUCTURE · ARGUMENTS</div>
+      <div class="vh-title">Define functions with optional, keyword, and arbitrary arguments.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag t">Advanced</span><span class="vtag-sep">/</span>
+          <span class="vtag n">kwargs</span><span class="vtag-sep">/</span>
+          <span class="vtag n">lambda</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Advanced</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary" style="border:none;">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Python allows developers to engineer highly adaptable functions. The developer establishes a default value for a parameter inside the definition, rendering the argument optional during invocation. The developer transmits data by explicitly typing the parameter's name, which bypasses strict positional ordering. To process an unpredictable quantity of data, the developer utilizes the asterisk syntax (<code>*args</code>) to compress multiple incoming arguments into a single data structure. Furthermore, Python allows the creation of anonymous, single-line functions utilizing the <code>lambda</code> keyword for temporary logic calculations.
+      </div>
+    </div>
+
+    <div class="code-section full">
+        <div class="code-col-side">
+            <div class="code-col-kicker">Flexible Argument Examples</div>
+            <div class="code-col-filepath">interactive_prompt.py</div>
+            <div class="code-col-verdict advanced"><i class="fa-solid fa-lightbulb"></i>Advanced Techniques</div>
+
+            <div class="code-block-label">Default Argument Values</div>
+            <div class="code-wrap"><pre>
+<span class="hl-b">def ask_ok(prompt, retries=4, reminder='Please try again!'):</span>
+    # ... function body ...
+
+ask_ok('Do you really want to quit?') <span class="cmt"># Uses both defaults</span>
+ask_ok('OK to overwrite the file?', 2) <span class="cmt"># Overrides `retries`</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                In <code>interactive_prompt.py</code>, the instruction <code>retries=4</code> within the function definition establishes a fallback value. If the invoking program fails to transmit a secondary argument, the interpreter automatically populates the <code>retries</code> variable with the integer 4. This mechanism guarantees the function processes necessary variables without crashing due to missing inputs.
+            </div>
+
+            <div class="code-block-label">Keyword Arguments</div>
+            <div class="code-wrap"><pre>
+def parrot(voltage, state='a stiff', action='voom'):
+    # ... function body ...
+    
+<span class="hl-t">parrot(voltage=1000)</span>                 <span class="cmt"># 1 keyword argument</span>
+<span class="hl-t">parrot(action='VOOM', voltage=1000)</span> <span class="cmt"># 2 keyword arguments, order doesn't matter</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                When invoking the function, the instruction <code>action='VOOM'</code> explicitly binds the string data to the exact internal parameter name. The interpreter maps the data based on the matching keyword text rather than the sequential position in the parentheses. This enables the developer to transmit arguments in any arbitrary order.
+            </div>
+
+            <div class="code-block-label">Arbitrary Argument Lists</div>
+            <div class="code-wrap"><pre>
+<span class="hl-g">def cheeseshop(kind, *arguments, **keywords):</span>
+    print("-- Do you have any", kind, "?")
+    for arg in arguments: print(arg)
+    for kw in keywords: print(kw, ":", keywords[kw])</pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The asterisk prefix <code>*arguments</code> commands the interpreter to capture all excess, unnamed data transmitted during invocation. The interpreter bundles this data into a single, immutable sequence object (a Tuple) and assigns it to the variable <code>arguments</code>. The double asterisk prefix <code>**keywords</code> commands the interpreter to capture all excess, keyword-bound data. The interpreter bundles this data into a key-value structure (a Dictionary) and assigns it to the variable <code>keywords</code>. The internal loops process these collections systematically.
+            </div>
+
+            <div class="code-block-label">Lambda Expressions</div>
+            <div class="code-wrap"><pre>
+>>> pairs = [(1, 'one'), (2, 'two'), (3, 'three')]
+<span class="hl-a">>>> pairs.sort(key=lambda pair: pair[1])</span>
+>>> pairs
+[(1, 'one'), (3, 'three'), (2, 'two')] <span class="cmt"># Sorted by the string</span></pre></div>
+            <div class="code-col-note">
+                <strong>Line-by-line breakdown:</strong><br><br>
+                The <code>lambda</code> keyword commands the interpreter to instantiate a compressed, nameless function object in memory. The instruction <code>lambda pair: pair[1]</code> designates <code>pair</code> as the receiving parameter and dictates that the function must return the item located at index 1. The developer embeds this anonymous function directly into the <code>sort()</code> method to supply the exact logic required for organizing the sequence, bypassing the need to define a formal, multi-line function structure.
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s07">
+  <div class="sec-label">
+    <div class="sec-num">07</div>
+    <div class="sec-text">
+      <h2>Coding Style</h2>
+      <p>Writing clean and readable code.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-007 · CONVENTION · PEP8</div>
+      <div class="vh-title">Follow the PEP 8 style guide for consistency and readability.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Readability</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Convention</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+    
+    <div class="plain-summary">
+        <div class="plain-kicker">Globality Context</div>
+        <div class="plain-body">
+            PEP 8 designates the official architectural style guide for the Python programming language. The acronym translates to Python Enhancement Proposal. It establishes strict visual conventions to ensure source code maintains maximum readability across the global ecosystem. While the Python interpreter does not evaluate code against PEP 8 to determine functionality, adherence to these formatting rules represents a mandatory standard for professional developers.
+        </div>
+    </div>
+
+    <div class="two-context">
+      <div class="ctx-col">
+        <div class="ctx-kicker b">Layout & Indentation</div>
+        <div class="ctx-body">
+            PEP 8 dictates that developers utilize exactly 4 physical spaces for every single tier of indentation. Developers must never utilize structural Tab characters. Furthermore, developers must terminate lines of code before they exceed 79 visual characters to ensure the code remains legible across varying terminal sizes.
+        </div>
+      </div>
+      <div class="ctx-col">
+        <div class="ctx-kicker t">Naming & Comments</div>
+        <div class="ctx-body">
+            Developers must construct function and variable names utilizing lowercase letters separated by underscores. Developers must construct Class object names capitalizing the first letter of each internal word. Developers must verify that all public functions contain explicit Docstrings detailing their operational mechanics.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<!-- Practical Exercises Section -->
+<div class="section-block" id="s_ex">
+  <div class="sec-label">
+    <div class="sec-num">08</div>
+    <div class="sec-text">
+      <h2>Practical Exercises</h2>
+      <p>Interactive tasks to verify your understanding of control flow.</p>
+    </div>
+  </div>
+
+  <!-- EASY -->
+  <div class="vuln" id="ex1">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag easy">Level: Easy</div>
+      <div class="vh-title">Exercise 1: For Loops and Range</div>
+      <div class="plain-body">
+        Task: Create a variable named <code>total</code> and assign it the integer <code>0</code>. Write a <code>for</code> loop utilizing the <code>range(5)</code> function. Inside the indented block, calculate the sum of <code>total</code> and the loop variable, and assign that sum back to <code>total</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex1-work')">Open Workspace</button>
+    </div>
+    <div id="ex1-work" class="ex-workspace">
+      <textarea id="ex1-code" class="ex-editor" spellcheck="false"># Initialize total, then write the for loop</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex1')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx1()">Check Answer</button>
+      </div>
+      <div id="ex1-out" class="ex-output">Output will appear here...</div>
+      <div id="ex1-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="vuln" id="ex2">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag medium">Level: Medium</div>
+      <div class="vh-title">Exercise 2: Conditional Branching</div>
+      <div class="plain-body">
+        Task: Use the <code>def</code> keyword to create a function named <code>check_number</code> that accepts one parameter named <code>num</code>. Inside the function, construct an <code>if/elif/else</code> structure. If the number is greater than zero, <code>return</code> the string <code>"Positive"</code>. If it equals zero exactly, return <code>"Zero"</code>. Otherwise, return <code>"Negative"</code>. Do not print anything; you must return the values. Below the function, create three variables: <code>res1 = check_number(5)</code>, <code>res2 = check_number(0)</code>, and <code>res3 = check_number(-2)</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex2-work')">Open Workspace</button>
+    </div>
+    <div id="ex2-work" class="ex-workspace">
+      <textarea id="ex2-code" class="ex-editor" spellcheck="false"># Define the function and assign the results to res1, res2, res3</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex2')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx2()">Check Answer</button>
+      </div>
+      <div id="ex2-out" class="ex-output">Output will appear here...</div>
+      <div id="ex2-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- HARD -->
+  <div class="vuln" id="ex3">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag hard">Level: Hard</div>
+      <div class="vh-title">Exercise 3: Arbitrary Arguments</div>
+      <div class="plain-body">
+        Task: Use the <code>def</code> keyword to create a function named <code>multiply_all</code> that accepts an arbitrary number of positional arguments utilizing the <code>*args</code> syntax. Inside the function, create a variable to hold the math result. Write a <code>for</code> loop to iterate through the arguments, multiplying them together. Finally, <code>return</code> the mathematical product. Below the function, create a variable named <code>product_result</code> and assign it the result of calling <code>multiply_all(2, 3, 4)</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex3-work')">Open Workspace</button>
+    </div>
+    <div id="ex3-work" class="ex-workspace">
+      <textarea id="ex3-code" class="ex-editor" spellcheck="false"># Define the function using *args, then assign the result</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex3')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx3()">Check Answer</button>
+      </div>
+      <div id="ex3-out" class="ex-output">Output will appear here...</div>
+      <div id="ex3-feedback" class="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">If Statements</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Control Flow</code></td>
+          <td>The interpreter executes indented blocks based on Boolean condition logic using if, elif, and else.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">For Loops</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Control Flow</code></td>
+          <td>The interpreter extracts items from a sequence sequentially and executes the indented instructions.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Loop Modifiers</td>
+          <td><span class="type-pill a">Gotcha</span></td>
+          <td><code>Loops</code></td>
+          <td>The break keyword terminates the sequence structure immediately, while continue skips the current iteration entirely.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Pass Statement</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Syntax</code></td>
+          <td>The interpreter performs a null operation, satisfying structural requirements without executing logic.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Function Definition</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Structure</code></td>
+          <td>The def keyword instantiates a reusable logic container, capturing data via defined parameters.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Advanced Arguments</td>
+          <td><span class="type-pill t">Advanced</span></td>
+          <td><code>Functions</code></td>
+          <td>The *args syntax commands the interpreter to bundle all excess incoming data into a Tuple object.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed on"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Coding Style</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Convention</code></td>
+          <td>PEP 8 demands exactly 4 spaces for structural indentation and mandates lowercase underscored names.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>More Control Flow Tools</div>
+      <div>7 concepts · Chapter 4</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Documentation</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script type="text/javascript">
+// Diagram Rendering Logic
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538',
+  arrowRight:'\uf061', clockRotate:'\uf1da'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.code, label: 'Start Program' },
+    { icon: FA.shieldCheck, label: 'Check Condition', alert: true },
+    { icon: FA.arrowRight, label: 'Execute Path' }
+  ]},
+  flow1: { color: BLUE, steps: [
+    { icon: FA.lightbulb, label: '`if` is True?' },
+    { icon: FA.lightbulb, label: '`elif` is True?', alert: true },
+    { icon: FA.doorOpen, label: '`else` Fallback' }
+  ]},
+  flow2: { color: BLUE, steps: [
+    { icon: FA.layerGroup, label: 'Get Sequence' },
+    { icon: FA.cube, label: 'Take Next Item' },
+    { icon: FA.clockRotate, label: 'Execute Body', alert: true }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+
+// ==========================================
+// INTERACTIVE EXERCISE ENGINE
+// ==========================================
+
+const exerciseStates = {
+    'ex1': { output: '', namespace: {}, executed: false },
+    'ex2': { output: '', namespace: {}, executed: false },
+    'ex3': { output: '', namespace: {}, executed: false }
+};
+
+function toggleEx(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+    }
+    return Sk.builtinFiles["files"][x];
+}
+
+function runEx(id) {
+    var code = document.getElementById(id + "-code").value;
+    var outDiv = document.getElementById(id + "-out");
+    outDiv.innerHTML = '';
+    
+    exerciseStates[id].output = "";
+    exerciseStates[id].namespace = {};
+    exerciseStates[id].executed = true;
+    
+    Sk.configure({
+        output: function(text) { 
+            exerciseStates[id].output += text;
+            outDiv.innerHTML += text; 
+        },
+        read: builtinRead,
+        __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(module) {
+        exerciseStates[id].namespace = module.$d;
+    }).catch(function(err) {
+        outDiv.innerHTML = "<span style='color:var(--c-red)'>" + err.toString() + "</span>";
+    });
+}
+
+// Testing Logic - Exercise 1 (For loops)
+function checkEx1() {
+    let state = exerciseStates['ex1'];
+    let feed = document.getElementById('ex1-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let totalVar = state.namespace["total"];
+    
+    if (totalVar && totalVar.v === 10) { // 0+1+2+3+4 = 10
+        feed.innerText = "✓ Correct: The total variable accurately accumulated the sequence.";
+        feed.className = "feedback success";
+    } else if (!totalVar) {
+        feed.innerText = "✗ Incorrect: The variable 'total' was not found in the computer's memory.";
+        feed.className = "feedback fail";
+    } else {
+        feed.innerText = "✗ Incorrect: The variable 'total' holds the integer " + totalVar.v + ", but it should hold 10. Check your range and addition logic.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 2 (Functions & Conditions)
+function checkEx2() {
+    let state = exerciseStates['ex2'];
+    let feed = document.getElementById('ex2-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let r1 = state.namespace["res1"];
+    let r2 = state.namespace["res2"];
+    let r3 = state.namespace["res3"];
+    
+    if (r1 && r1.v === "Positive" && r2 && r2.v === "Zero" && r3 && r3.v === "Negative") {
+        feed.innerText = "✓ Correct: The function executed the conditional branching logic properly.";
+        feed.className = "feedback success";
+    } else if (!r1 || !r2 || !r3) {
+        feed.innerText = "✗ Incorrect: The variables res1, res2, and res3 were not all found in memory.";
+        feed.className = "feedback fail";
+    } else {
+        feed.innerText = "✗ Incorrect: One of the conditional evaluations returned the wrong String.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 3 (*args)
+function checkEx3() {
+    let state = exerciseStates['ex3'];
+    let feed = document.getElementById('ex3-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let pr = state.namespace["product_result"];
+    
+    if (pr && pr.v === 24) { // 2 * 3 * 4 = 24
+        feed.innerText = "✓ Correct: The arbitrary arguments were successfully compressed and evaluated.";
+        feed.className = "feedback success";
+    } else if (!pr) {
+        feed.innerText = "✗ Incorrect: The variable 'product_result' was not found in memory.";
+        feed.className = "feedback fail";
+    } else {
+        feed.innerText = "✗ Incorrect: The math evaluated to " + pr.v + ", but it should be 24. Ensure you multiplied the values.";
+        feed.className = "feedback fail";
+    }
+}
+</script>
+</body>
+</html>

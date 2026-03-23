@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — Input and Output</title>
+
+<!-- Robust Script Loading for Skulpt -->
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" type="text/javascript"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-list{list-style:none}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.finding-item:last-child{border:none;padding-bottom:0}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.concept-list{list-style:none}
+.ci{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.55;align-items:flex-start}
+.ci:last-child{border:none;padding-bottom:0}
+.ci-num{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;margin-top:3px}
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.gotcha{background:var(--c-amber)}
+.vuln-stripe.pattern{background:var(--c-green)}
+.vuln-stripe.advanced{background:var(--c-teal)}
+.vuln-stripe.exercise{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.vh-row{display:flex;justify-content:space-between;align-items:flex-end}
+.vh-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vtag{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.vtag.b{color:var(--c-blue)}.vtag.t{color:var(--c-teal)}.vtag.g{color:var(--c-green)}.vtag.a{color:var(--c-amber)}.vtag.n{color:var(--ink4)}
+.vtag-sep{color:var(--rule);font-family:var(--f-mono)}
+.cvss-box{text-align:right;flex-shrink:0}
+.cvss-val{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.cvss-val.b{color:var(--c-blue)}.cvss-val.t{color:var(--c-teal)}.cvss-val.a{color:var(--c-amber)}
+.cvss-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-top:4px}
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.ic-val.b{color:var(--c-blue)}.ic-val.t{color:var(--c-teal)}.ic-val.g{color:var(--c-green)}.ic-val.a{color:var(--c-amber)}.ic-val.r{color:var(--c-red)}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.plain-body strong{color:var(--ink);font-weight:600}
+.plain-body code{font-family:var(--f-mono);font-size:13px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-block-label{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;margin-top:16px}
+.code-block-label:first-of-type{margin-top:0}
+.code-col-verdict{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.code-col-verdict.note{color:var(--c-blue)}.code-col-verdict.bad{color:var(--c-red)}.code-col-verdict.good{color:var(--c-green)}
+.code-col-verdict.gotcha{color:var(--c-amber)}
+.code-col-verdict.advanced{color:var(--c-teal)}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.code-wrap{overflow:hidden;border:1px solid var(--rule)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .kw{color:#e07878}pre .fn{color:#79b5d4}pre .str{color:#99c5a0}pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+.two-context{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.ctx-col{padding:24px 36px;border-right:1px solid var(--paper2)}.ctx-col:last-child{border-right:none}
+.ctx-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+.ctx-kicker.b{color:var(--c-blue)}.ctx-kicker.t{color:var(--c-teal)}.ctx-kicker.a{color:var(--c-amber)}
+.ctx-body{font-size:15px;color:var(--ink2);line-height:1.75}
+.ctx-body code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px}
+
+/* Interactive Exercise Styles */
+.ex-workspace{display:none;padding:32px 36px;background:var(--paper2);border-top:1px solid var(--rule)}
+.ex-workspace.active{display:block}
+.ex-editor{width:100%;height:160px;background:#1a1f2e;color:#fff;font-family:var(--f-mono);padding:16px;border:none;border-radius:4px;margin-bottom:12px;outline:none;resize:vertical}
+.ex-controls{display:flex;gap:12px}
+.ex-btn{padding:10px 20px;border:none;border-radius:4px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.ex-btn.run{background:var(--c-blue);color:#fff}
+.ex-btn.check{background:var(--c-green);color:#fff}
+.ex-btn.start{background:var(--ink);color:#fff;margin-top:20px}
+.ex-output{margin-top:16px;padding:12px;background:#fff;border:1px solid var(--rule);font-family:var(--f-mono);font-size:12px;min-height:40px;white-space:pre-wrap;color:var(--ink2)}
+.feedback{margin-top:12px;font-size:13px;font-weight:600;font-family:var(--f-body)}
+.feedback.success{color:var(--c-green)}.feedback.fail{color:var(--c-red)}
+
+.ex-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-family:var(--f-mono);text-transform:uppercase;margin-bottom:8px}
+.ex-tag.easy{background:var(--c-green);color:#fff}
+.ex-tag.medium{background:var(--c-amber);color:#fff}
+.ex-tag.hard{background:var(--c-red);color:#fff}
+
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+@media(max-width:900px){
+  .page,.cover{padding:0 28px}
+  .summary-grid,.code-section,.two-context{grid-template-columns:1fr}
+  .code-col-side,.ctx-col{border-right:none;border-bottom:1px solid var(--paper2)}
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 7</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">Input and Output</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">An exhaustive breakdown detailing how the interpreter transmits data. This report covers formatting text strings for human interfaces, establishing connections to physical hard drives, and translating complex memory structures into flat text.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">6</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Mixed</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">28 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>formatting.py</span>
+    <span>files.py</span>
+    <span>json_data.py</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>Communicating data to the visual display and the storage disk.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">Globality Context</div>
+      <div class="plain-body">
+        Data residing strictly within the computer's temporary memory is invisible to the user. A program requires mechanisms to transmit data outward. This report details String Formatting tools, which structure variables into highly legible text sentences for human comprehension. It explains File Operations, which utilize the operating system to open dedicated pathways for writing data to permanent physical storage. Furthermore, it covers Serialization, which translates complex multidimensional Python objects into a universal, flat text standard so other applications can decipher the data.
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Core Terminology</div>
+      <ul style="list-style:none">
+        <li class="finding-item"><div class="fi-tag b">Format Specifier</div><div class="fi-rule"></div><div>A specific architectural code embedded within a string that commands the interpreter to alter the visual presentation of a value, such as truncating a fractional number.</div></li>
+        <li class="finding-item"><div class="fi-tag t">File Object</div><div class="fi-rule"></div><div>A specialized Python object that establishes and manages a direct data stream connection to a physical file residing on the hard drive.</div></li>
+        <li class="finding-item"><div class="fi-tag g">Context Manager</div><div class="fi-rule"></div><div>A structural tool (the <code>with</code> statement) that commands the interpreter to automatically release claimed system resources after an operation concludes.</div></li>
+        <li class="finding-item"><div class="fi-tag a">Serialization</div><div class="fi-rule"></div><div>The mechanical process of converting live, complex memory structures into a continuous string of text characters.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">Data is either formatted as text and transmitted to the screen, or serialized and written to a file structure.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>Formatted String Literals</h2>
+      <p>Injecting variables directly into text architectures.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · OUTPUT · F-STRINGS</div>
+      <div class="vh-title">Embed Python expressions inside strings utilizing the f-prefix.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">f-string</span><span class="vtag-sep">/</span>
+          <span class="vtag n">formatting</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Syntax</div><div class="ic-val b">f'...'</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Injection</div><div class="ic-val t">{expression}</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Rounding Example</div><div class="ic-val g">{value:.3f}</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Modifier Example</div><div class="ic-val a">{value!r}</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Formatted string literals, designated as f-strings, permit developers to execute Python code directly inside a text string container. The developer prefixes the opening quotation mark with the letter <code>f</code>. Within the string boundaries, the developer inserts curly braces <code>{}</code>. The interpreter evaluates the logic inside these braces, extracts the resulting data, and injects it seamlessly into the surrounding text. The developer appends Format Specifiers to strictly control the visual output, enabling the alignment of columns or the precise truncation of mathematical decimals.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">F-String Examples</div>
+        <div class="code-col-filepath">formatting.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Clean and readable text injection</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># Basic injection</span>
+year = 2016
+event = 'Referendum'
+<span class="hl-b">result = f'Results of the {year} {event}'</span>
+print(result)
+<span class="cmt"># Output: Results of the 2016 Referendum</span>
+
+<span class="cmt"># Mathematical expression and rounding</span>
+import math
+<span class="hl-g">pi_text = f'The value of pi is approx {math.pi:.3f}.'</span>
+print(pi_text)
+<span class="cmt"># Output: The value of pi is approx 3.142.</span>
+
+<span class="cmt"># Aligning text in columns and applying modifiers</span>
+animals = 'eels'
+<span class="hl-t">print(f'My hovercraft is full of {animals!r}.')</span>
+<span class="cmt"># Output: My hovercraft is full of 'eels'.</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>formatting.py</code>, the developer establishes two variables, <code>year</code> and <code>event</code>.<br><br>
+          The instruction <code>result = f'Results of the {year} {event}'</code> commands the interpreter to construct an f-string. The interpreter scans the string, isolates the curly braces, evaluates the enclosed variable names, extracts the data (2016 and 'Referendum'), and substitutes the data into the final text structure.<br><br>
+          The instruction <code>{math.pi:.3f}</code> executes a dual operation. The interpreter extracts the numerical value of Pi. The characters proceeding the colon, <code>.3f</code>, constitute the Format Specifier. This specifier dictates that the interpreter must format the number specifically as a Float (<code>f</code>) and round the decimal tail to exactly 3 places.<br><br>
+          The instruction <code>{animals!r}</code> utilizes an explicit conversion modifier. The sequence <code>!r</code> dictates that the interpreter must execute the internal <code>repr()</code> function upon the variable before substitution. This function outputs the string wrapped entirely in its original quotation marks, providing a highly precise structural representation beneficial for code debugging.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>The str.format() Method</h2>
+      <p>Utilizing structural placeholders for substitution.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · OUTPUT · FORMAT-METHOD</div>
+      <div class="vh-title">Substitute arguments into a string utilizing the format() method.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">format()</span><span class="vtag-sep">/</span>
+          <span class="vtag n">placeholders</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The Python language provides the <code>str.format()</code> method to manage text substitution. The developer constructs a string containing empty curly braces <code>{}</code>. These braces function as distinct structural placeholders. The developer subsequently invokes the <code>.format()</code> method attached to the string object, transmitting the necessary data. The interpreter inserts the data based on positional sequence or exact keyword mapping. This architectural separation permits developers to define a complex text template in one file and populate it with live data from an entirely separate module.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Format Method Examples</div>
+        <div class="code-col-filepath">formatting.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Positional and Keyword substitution</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># Positional substitution</span>
+<span class="hl-b">print('{0} and {1}'.format('spam', 'eggs'))</span>
+<span class="cmt"># Output: spam and eggs</span>
+
+<span class="hl-b">print('{1} and {0}'.format('spam', 'eggs'))</span>
+<span class="cmt"># Output: eggs and spam</span>
+
+<span class="cmt"># Keyword substitution</span>
+<span class="hl-g">print('This {food} is {adj}.'.format(food='spam', adj='horrible'))</span>
+<span class="cmt"># Output: This spam is horrible.</span>
+
+<span class="cmt"># Dictionary unpacking</span>
+table = {'Sjoerd': 4127, 'Jack': 4098, 'Dcab': 7678}
+<span class="hl-t">print('Jack: {Jack:d}; Sjoerd: {Sjoerd:d}'.format(**table))</span>
+<span class="cmt"># Output: Jack: 4098; Sjoerd: 4127</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>formatting.py</code>, the string <code>'{0} and {1}'</code> defines numerically indexed placeholders. Upon executing <code>.format('spam', 'eggs')</code>, the interpreter evaluates the transmitted arguments chronologically. The string 'spam' resides at index 0. The string 'eggs' resides at index 1. The interpreter maps the indices and substitutes the data. In the secondary example, swapping the bracket numerals alters the output sequence completely without modifying the original argument structure.<br><br>
+          The string <code>'{food} is {adj}'</code> defines named placeholders. Within the <code>.format()</code> invocation, the developer transmits explicit keyword arguments. The interpreter maps the identical text names and executes the substitution.<br><br>
+          The final example initializes a Dictionary mapping names to integers. The <code>**table</code> instruction commands the interpreter to perform Dictionary Unpacking. The interpreter disassembles the entire container into standalone keyword arguments. The string template references the specific Dictionary keys directly. The <code>:d</code> sequence instructs the interpreter to format the incoming value strictly as a base-10 decimal integer.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s03">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>String Representations & Manual Formatting</h2>
+      <p>Converting data types and enforcing spatial alignment.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-003 · OUTPUT · REPRESENTATIONS</div>
+      <div class="vh-title">Convert internal objects to strings and manipulate justification.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">str()</span><span class="vtag-sep">/</span>
+          <span class="vtag n">repr()</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The Python language incorporates distinct mechanisms to translate complex objects into printable text. The <code>str()</code> function generates a sanitized, highly readable text sequence intended for the end-user. Conversely, the <code>repr()</code> function generates a rigorous technical representation intended exclusively for the developer. After producing a string object, the developer utilizes internal string methods, such as <code>rjust()</code>, to append empty space characters physically to the text. This procedure forces data to align perfectly into vertical columns across the terminal interface.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Representations & Justification</div>
+        <div class="code-col-filepath">formatting.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Manual layout control</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># Human vs Interpreter strings</span>
+hello = 'hello, world\n'
+<span class="hl-b">print(str(hello))</span>
+<span class="cmt"># Output: hello, world (and a physical line break)</span>
+
+<span class="hl-g">print(repr(hello))</span>
+<span class="cmt"># Output: 'hello, world\n'</span>
+
+<span class="cmt"># Manual string formatting</span>
+for x in range(1, 4):
+<span class="hl-t">    print(repr(x).rjust(2), repr(x*x).rjust(3), repr(x*x*x).rjust(4))</span>
+<span class="cmt"># Output:</span>
+<span class="cmt">#  1   1    1</span>
+<span class="cmt">#  2   4    8</span>
+<span class="cmt">#  3   9   27</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>formatting.py</code>, the developer binds a string containing the structural newline character <code>\n</code> to the variable <code>hello</code>.<br><br>
+          The instruction <code>str(hello)</code> outputs a sanitized string. Upon execution, the <code>print()</code> function evaluates the <code>\n</code> sequence and translates it into a physical vertical break on the visual display.<br><br>
+          The instruction <code>repr(hello)</code> outputs a technical string. Upon execution, the <code>print()</code> function displays the surrounding single quotes and exposes the <code>\n</code> sequence explicitly as text. This exposes the precise memory state of the object to the developer.<br><br>
+          The loop iterates through integers. The instruction <code>repr(x)</code> translates the raw integer into a String object. Immediately following this translation, the instruction <code>.rjust(2)</code> invokes the right-justify method. This method commands the interpreter to measure the string length and attach empty space characters to the left side until the total width equals exactly 2 characters. This manual padding guarantees absolute vertical alignment across all subsequent loop iterations.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s04">
+  <div class="sec-label">
+    <div class="sec-num">04</div>
+    <div class="sec-text">
+      <h2>Opening Files</h2>
+      <p>Interacting with the physical hard drive.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-004 · FILES · OPEN AND WITH</div>
+      <div class="vh-title">Establish safe data streams utilizing a context manager.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">open()</span><span class="vtag-sep">/</span>
+          <span class="vtag n">with</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Function</div><div class="ic-val b">open()</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Mode 'r'</div><div class="ic-val t">Read text</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Mode 'w'</div><div class="ic-val a">Write text (erases file)</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Safety Wrapper</div><div class="ic-val g">with statement</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        To modify persistent data, the program executes the <code>open()</code> function. This function constructs a File Object, establishing a direct data stream connection to a physical file residing on the hard drive. The developer declares a specific operational mode, dictating whether the stream permits reading or writing. Maintaining an open stream locks the physical file and consumes system memory. To prevent catastrophic memory leaks, the developer encapsulates the stream within a <code>with</code> statement. The <code>with</code> statement operates as a Context Manager. It guarantees the interpreter will automatically sever the data connection the moment the internal code block concludes.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">File Connection Flow</div>
+      <div class="diag-caption">The with statement opens the connection, processes data, and automatically severs the connection.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow1" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Safe File Handling</div>
+        <div class="code-col-filepath">files.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Context Managers</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># Unsafe way (manual closing required)</span>
+<span class="hl-a">f = open('workfile.txt', 'w')</span>
+f.write('This is a test\n')
+f.close()
+
+<span class="cmt"># Safe way (automatic closing)</span>
+<span class="hl-b">with open('workfile.txt', 'r') as f:</span>
+<span class="hl-g">    read_data = f.read()</span>
+
+<span class="cmt"># Out here, the file is already safely closed</span>
+<span class="hl-t">print(f.closed)</span>
+<span class="cmt"># Output: True</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>files.py</code>, the unsafe configuration utilizes <code>open('workfile.txt', 'w')</code>. This instruction commands the operating system to allocate the file and prepare it exclusively for writing. It binds the active stream connection to the variable <code>f</code>. The developer writes the text sequence. Crucially, the developer must explicitly execute <code>f.close()</code> to release the operating system lock.<br><br>
+          The safe configuration executes <code>with open('workfile.txt', 'r') as f:</code>. The <code>with</code> keyword initializes the Context Manager structure. It establishes a read-only data stream and binds the File Object to <code>f</code>. <br><br>
+          The indented instruction <code>read_data = f.read()</code> commands the File Object to extract the entire text contents from the physical hard drive and allocate them into the computer's temporary memory.<br><br>
+          Once the interpreter exits the indented block, the <code>with</code> structure immediately executes the termination protocol. The developer executes <code>print(f.closed)</code>. The interpreter outputs the Boolean <code>True</code>, confirming the stream connection was successfully severed without manual intervention.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s05">
+  <div class="sec-label">
+    <div class="sec-num">05</div>
+    <div class="sec-text">
+      <h2>File Object Methods</h2>
+      <p>Reading, writing, and navigating streams.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-005 · FILES · DATA-EXTRACTION</div>
+      <div class="vh-title">Extract data from a file stream efficiently using sequential iteration.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">read()</span><span class="vtag-sep">/</span>
+          <span class="vtag n">iteration</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Upon establishing a connection, the File Object deploys an internal tracking mechanism, functioning as a Cursor positioned at the exact beginning of the file. Executing the <code>read()</code> method compels the Cursor to sweep through the entire document, migrating the full text volume into live memory. This action destabilizes applications parsing massive log files. Consequently, Python engineers the File Object as an Iterable structure. The developer constructs a <code>for</code> loop to process the file. The Cursor extracts one distinct line, permits the interpreter to process it, overwrites it with the subsequent line, and advances. This architectural loop prevents memory exhaustion.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">File Methods</div>
+        <div class="code-col-filepath">files.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Memory efficient iteration</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">with open('workfile.txt', 'r') as f:</span>
+    <span class="cmt"># Iterating line by line</span>
+<span class="hl-g">    for line in f:</span>
+        print(line, end='')
+<span class="cmt"># Output:</span>
+<span class="cmt"># This is the first line of the file.</span>
+<span class="cmt"># Second line of the file.</span>
+
+<span class="hl-b">with open('workfile.txt', 'r') as f:</span>
+<span class="hl-t">    print(f.readline())</span>
+<span class="cmt"># Output: This is the first line of the file.</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          The developer implements the <code>with</code> statement to allocate the file securely.<br><br>
+          The instruction <code>for line in f:</code> commands the interpreter to engage the sequence iteration protocol directly on the active File Object. The interpreter commands the internal Cursor to isolate the first line of text, terminating at the invisible <code>\n</code> character. It binds this sequence to the variable <code>line</code>. The interpreter executes the <code>print</code> instruction. Because the physical line already contains a <code>\n</code> character, the developer specifies <code>end=''</code> to suppress the default newline behavior of the print function. The loop resets. The Cursor fetches the next segment. This cyclic architecture bypasses comprehensive memory allocation.<br><br>
+          In the secondary example, the developer initializes a completely new stream connection. The Cursor resets to position zero. The instruction <code>f.readline()</code> commands the Cursor to advance exactly one line and halt. The interpreter extracts that single string and terminates the operation.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s06">
+  <div class="sec-label">
+    <div class="sec-num">06</div>
+    <div class="sec-text">
+      <h2>JSON Serialization</h2>
+      <p>Saving complex data structures universally.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe advanced"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-006 · DATA · SERIALIZATION</div>
+      <div class="vh-title">Translate active Python memory structures into flat JSON text strings.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag t">Advanced</span><span class="vtag-sep">/</span>
+          <span class="vtag n">json</span><span class="vtag-sep">/</span>
+          <span class="vtag n">serialization</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Advanced</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Module Required</div><div class="ic-val b">json</div></div>
+      <div class="impact-cell"><div class="ic-lbl">To String</div><div class="ic-val t">json.dumps()</div></div>
+      <div class="impact-cell"><div class="ic-lbl">To File</div><div class="ic-val g">json.dump()</div></div>
+      <div class="impact-cell"><div class="ic-lbl">From File</div><div class="ic-val a">json.load()</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The <code>write()</code> method attached to a File Object solely processes sequential text strings. Supplying a complex multidimensional Python List to this method provokes a structural failure. The interpreter requires Serialization. Serialization represents the mechanical procedure of collapsing a complex memory object into a standardized, flat string sequence. The Python library provides the <code>json</code> module to execute this procedure. JSON (JavaScript Object Notation) functions as a universal language protocol. The developer executes Serialization to map Python logic to JSON, enabling them to reconstruct the active data structure later via Deserialization.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Serialization Flow</div>
+      <div class="diag-caption">The complex object is flattened into text, written to disk, and later reconstructed back into an active memory object.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow2" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">JSON Operations</div>
+        <div class="code-col-filepath">json_data.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Saving data structures</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">import json</span>
+
+data = [1, 'simple', 'list']
+
+<span class="cmt"># Serialize object to a string</span>
+<span class="hl-t">json_string = json.dumps(data)</span>
+print(json_string)
+<span class="cmt"># Output: '[1, "simple", "list"]'</span>
+
+<span class="cmt"># Serialize directly to an open file</span>
+with open('data.json', 'w') as f:
+<span class="hl-g">    json.dump(data, f)</span>
+
+<span class="cmt"># Deserialize from the file back into a Python object</span>
+with open('data.json', 'r') as f:
+<span class="hl-a">    reconstructed_data = json.load(f)</span>
+
+print(reconstructed_data)
+<span class="cmt"># Output: [1, 'simple', 'list']</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>json_data.py</code>, the developer imports the <code>json</code> module and defines a standard Python List containing diverse data types.<br><br>
+          The instruction <code>json.dumps(data)</code> invokes the "dump string" function. The interpreter evaluates the internal logic of the Python List, collapses it, and translates it into a continuous string of JSON-compliant characters. The visual output displays single quotes encompassing the entire sequence, confirming it is now a raw String object, while the internal text relies on double quotes to adhere strictly to JSON protocol.<br><br>
+          To write to the hard drive, the developer instantiates a write-enabled Context Manager. The instruction <code>json.dump(data, f)</code> executes a dual sequence. It serializes the object, and directly transmits the resulting character sequence into the active File Object stream.<br><br>
+          During retrieval, the developer instantiates a read-enabled Context Manager. The instruction <code>json.load(f)</code> commands the interpreter to ingest the JSON characters from the File Object. The interpreter parses the structure, executes Deserialization, allocates new memory, and builds a comprehensive Python List that mirrors the original <code>data</code> variable exactly.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<!-- Practical Exercises Section -->
+<div class="section-block" id="s_ex">
+  <div class="sec-label">
+    <div class="sec-num">07</div>
+    <div class="sec-text">
+      <h2>Practical Exercises</h2>
+      <p>Interactive tasks to verify your understanding of formatting and serialization.</p>
+    </div>
+  </div>
+
+  <!-- EASY -->
+  <div class="vuln" id="ex1">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag easy">Level: Easy</div>
+      <div class="vh-title">Exercise 1: Constructing F-Strings</div>
+      <div class="plain-body">
+        Task: Create a variable named <code>system</code> and assign it the string <code>"Database"</code>. Create a variable named <code>status</code> and assign it the string <code>"Online"</code>. On the final line, create a variable named <code>log_message</code>. Assign it an f-string that evaluates the variables to produce the exact text: <code>System Database is Online.</code>
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex1-work')">Open Workspace</button>
+    </div>
+    <div id="ex1-work" class="ex-workspace">
+      <textarea id="ex1-code" class="ex-editor" spellcheck="false"># Create variables, then construct the f-string</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex1')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx1()">Check Answer</button>
+      </div>
+      <div id="ex1-out" class="ex-output">Output will appear here...</div>
+      <div id="ex1-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="vuln" id="ex2">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag medium">Level: Medium</div>
+      <div class="vh-title">Exercise 2: Keyword Format Substitution</div>
+      <div class="plain-body">
+        Task: Define a string template utilizing named placeholders: <code>"User {uid} requested {action}."</code> Assign this string to a variable named <code>template</code>. Next, invoke the <code>.format()</code> method on that string, providing keyword arguments to set <code>uid</code> to <code>101</code> and <code>action</code> to <code>"login"</code>. Assign the output to a variable named <code>audit_log</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex2-work')">Open Workspace</button>
+    </div>
+    <div id="ex2-work" class="ex-workspace">
+      <textarea id="ex2-code" class="ex-editor" spellcheck="false"># Create the template string, then call .format()</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex2')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx2()">Check Answer</button>
+      </div>
+      <div id="ex2-out" class="ex-output">Output will appear here...</div>
+      <div id="ex2-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- HARD -->
+  <div class="vuln" id="ex3">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag hard">Level: Hard</div>
+      <div class="vh-title">Exercise 3: In-Memory JSON Serialization</div>
+      <div class="plain-body">
+        Task: Import the <code>json</code> module. Construct a Python Dictionary named <code>config</code> containing a single key <code>"debug"</code> mapped to the boolean value <code>True</code>. Utilize the appropriate <code>json</code> module function to serialize this Dictionary into a flat text string. Assign this resulting string to a variable named <code>json_packet</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex3-work')">Open Workspace</button>
+    </div>
+    <div id="ex3-work" class="ex-workspace">
+      <textarea id="ex3-code" class="ex-editor" spellcheck="false"># Import json, build the dictionary, and serialize it to a string</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex3')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx3()">Check Answer</button>
+      </div>
+      <div id="ex3-out" class="ex-output">Output will appear here...</div>
+      <div id="ex3-feedback" class="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">f-strings</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Syntax</code></td>
+          <td>The interpreter evaluates expressions directly embedded within curly braces <code>{var}</code> when the string is prefixed with <code>f</code>.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">str.format()</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>String Method</code></td>
+          <td>The interpreter maps transmitted positional or keyword arguments directly into empty placeholder braces.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Manual formatting</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>String Method</code></td>
+          <td>The interpreter executes <code>str()</code> to generate human-readable sequences, and <code>repr()</code> to expose exact structural formats.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Opening Files</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Context Manager</code></td>
+          <td>The developer deploys <code>with open('file', 'mode') as f:</code> to guarantee the interpreter severs the file connection securely.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">File Iteration</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>File Object</code></td>
+          <td>The interpreter executes <code>for line in f:</code> to fetch data sequentially, preventing total memory exhaustion.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">JSON Serialization</td>
+          <td><span class="type-pill t">Advanced</span></td>
+          <td><code>json module</code></td>
+          <td>The interpreter deploys <code>json.dump()</code> to collapse complex Python structures into flat text compatible with external systems.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed on"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>Input and Output</div>
+      <div>6 concepts · Chapter 7</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Documentation</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script type="text/javascript">
+// Diagram Rendering Logic
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538',
+  arrowRight:'\uf061', clockRotate:'\uf1da', alertTriangle:'\uf071',
+  network:'\uf6ff'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a', RED='#b83226';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.memory, label: 'Memory Data' },
+    { icon: FA.cog, label: 'Format/Serialize' },
+    { icon: FA.fileCode, label: 'Output Stream', alert: true }
+  ]},
+  flow1: { color: GREEN, steps: [
+    { icon: FA.doorOpen, label: 'Open Connection' },
+    { icon: FA.exchange, label: 'Read/Write Data' },
+    { icon: FA.shieldCheck, label: 'Auto Close', alert: true }
+  ]},
+  flow2: { color: TEAL, steps: [
+    { icon: FA.cubes, label: 'Python Object' },
+    { icon: FA.cog, label: 'JSON Dumps()' },
+    { icon: FA.fileCode, label: 'Flat Text File', alert: true }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+
+// ==========================================
+// INTERACTIVE EXERCISE ENGINE
+// ==========================================
+
+const exerciseStates = {
+    'ex1': { output: '', namespace: {}, executed: false },
+    'ex2': { output: '', namespace: {}, executed: false },
+    'ex3': { output: '', namespace: {}, executed: false }
+};
+
+function toggleEx(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+    }
+    return Sk.builtinFiles["files"][x];
+}
+
+function runEx(id) {
+    var code = document.getElementById(id + "-code").value;
+    var outDiv = document.getElementById(id + "-out");
+    outDiv.innerHTML = '';
+    
+    exerciseStates[id].output = "";
+    exerciseStates[id].namespace = {};
+    exerciseStates[id].executed = true;
+    
+    Sk.configure({
+        output: function(text) { 
+            exerciseStates[id].output += text;
+            outDiv.innerHTML += text; 
+        },
+        read: builtinRead,
+        __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(module) {
+        exerciseStates[id].namespace = module.$d;
+    }).catch(function(err) {
+        outDiv.innerHTML = "<span style='color:var(--c-red)'>" + err.toString() + "</span>";
+    });
+}
+
+// Testing Logic - Exercise 1 (F-strings)
+function checkEx1() {
+    let state = exerciseStates['ex1'];
+    let feed = document.getElementById('ex1-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let logMessage = state.namespace["log_message"];
+    let sysVar = state.namespace["system"];
+    let statVar = state.namespace["status"];
+    
+    if (!logMessage || !sysVar || !statVar) {
+        feed.innerText = "✗ Incorrect: Ensure variables 'system', 'status', and 'log_message' exist in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let targetText = "System Database is Online.";
+    if (logMessage.v === targetText) {
+        feed.innerText = "✓ Correct: The f-string dynamically evaluated the variables to produce the correct structure.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: Expected '" + targetText + "', but evaluated to '" + logMessage.v + "'. Check spacing and punctuation.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 2 (Format Method)
+function checkEx2() {
+    let state = exerciseStates['ex2'];
+    let feed = document.getElementById('ex2-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let auditLog = state.namespace["audit_log"];
+    let templateStr = state.namespace["template"];
+    
+    if (!auditLog || !templateStr) {
+        feed.innerText = "✗ Incorrect: Ensure variables 'template' and 'audit_log' exist in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let targetText = "User 101 requested login.";
+    if (auditLog.v === targetText) {
+        feed.innerText = "✓ Correct: The format method accurately mapped the keyword arguments to the string placeholders.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: Expected '" + targetText + "', but evaluated to '" + auditLog.v + "'. Ensure you passed uid=101 and action='login'.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 3 (JSON)
+function checkEx3() {
+    let state = exerciseStates['ex3'];
+    let feed = document.getElementById('ex3-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let jsonMod = state.namespace["json"];
+    let configDict = state.namespace["config"];
+    let jsonPacket = state.namespace["json_packet"];
+    
+    if (!jsonMod) {
+        feed.innerText = "✗ Incorrect: The json module was not imported.";
+        feed.className = "feedback fail";
+        return;
+    }
+    if (!configDict || !jsonPacket) {
+        feed.innerText = "✗ Incorrect: Ensure variables 'config' and 'json_packet' exist in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    // Verify it is a string object representing the JSON translation
+    if (typeof jsonPacket.v === 'string' && jsonPacket.v.replace(/\s+/g, '') === '{"debug":true}') {
+        feed.innerText = "✓ Correct: The interpreter successfully executed serialization, collapsing the dictionary into flat text.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The serialization output did not match expected JSON. Did you use json.dumps() on the dictionary?";
+        feed.className = "feedback fail";
+    }
+}
+</script>
+</body>
+</html>

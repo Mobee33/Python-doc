@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --sand:#fdf7ee;
+  --sand2:#f5ecdc;
+  --sand3:#e8dccb;
+  --ocean:#2a6496;
+  --ocean-light:#3d7ab3;
+  --ocean-pale:#ddeaf5;
+  --ink:#2c2c2c;
+  --ink2:#4a4a4a;
+  --ink3:#767676;
+  --ink4:#a0a0a0;
+  --white:#ffffff;
+  --rule:#e2d9cc;
+  --python-blue:#306998;
+  --python-gold:#FFD43B;
+  --f-display:'Lora',serif;
+  --f-body:'Outfit',sans-serif;
+  --f-mono:'JetBrains Mono',monospace;
+  --sidebar-w:272px;
+  --topbar-h:50px;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--sand);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── LAYOUT ── */
+.shell{
+  display:grid;
+  grid-template-columns:var(--sidebar-w) 1fr;
+  grid-template-rows:var(--topbar-h) 1fr;
+  height:100vh;width:100vw;
+}
+
+/* ── TOP BAR ── */
+.topbar{
+  grid-column:1/-1;grid-row:1;
+  background:var(--python-blue);
+  display:flex;align-items:center;
+  border-bottom:3px solid var(--python-gold);
+  z-index:10;
+  padding-right:16px;
+}
+.topbar-brand{
+  display:flex;align-items:center;gap:10px;
+  padding:0 18px;height:100%;
+  border-right:1px solid rgba(255,255,255,0.1);
+  cursor:pointer;flex-shrink:0;
+}
+.brand-icon{font-size:18px;user-select:none}
+.brand-name{
+  font-family:var(--f-display);
+  font-size:14.5px;font-weight:600;color:#fff;
+}
+.brand-sub{
+  font-family:var(--f-mono);font-size:8px;
+  letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,0.38);
+  display:block;margin-top:1px;
+}
+.topbar-nav{
+  display:flex;align-items:center;
+  gap:2px;padding:0 10px;
+  border-right:1px solid rgba(255,255,255,0.1);
+}
+.nav-btn{
+  width:30px;height:30px;
+  display:flex;align-items:center;justify-content:center;
+  background:none;border:none;
+  color:rgba(255,255,255,0.45);
+  cursor:pointer;font-size:15px;
+  transition:background .12s,color .12s;
+}
+.nav-btn:hover:not(:disabled){background:rgba(255,255,255,0.1);color:#fff}
+.nav-btn:disabled{opacity:.2;cursor:default}
+.topbar-crumb{
+  flex:1;padding:0 14px;
+  display:flex;align-items:center;gap:7px;
+  overflow:hidden;min-width:0;
+}
+.crumb-home{
+  font-family:var(--f-mono);font-size:9px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,0.3);cursor:pointer;
+  transition:color .12s;flex-shrink:0;
+}
+.crumb-home:hover{color:rgba(255,255,255,0.7)}
+.crumb-sep{color:rgba(255,255,255,0.18);font-size:10px;flex-shrink:0}
+.crumb-title{
+  font-size:13px;font-weight:500;
+  color:rgba(255,255,255,0.78);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.topbar-index-btn{
+  font-family:var(--f-mono);font-size:9px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,0.38);
+  background:none;border:1px solid rgba(255,255,255,0.1);
+  padding:6px 12px;cursor:pointer;
+  transition:color .12s,border-color .12s;flex-shrink:0;
+}
+.topbar-index-btn:hover{color:rgba(255,255,255,0.8);border-color:rgba(255,255,255,0.28)}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  grid-column:1;grid-row:2;
+  background:var(--sand2);
+  border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-search{
+  padding:12px 14px 10px;
+  border-bottom:1px solid var(--rule);flex-shrink:0;
+}
+.search-input{
+  width:100%;padding:7px 11px;
+  background:var(--white);border:1px solid var(--rule);
+  font-family:var(--f-body);font-size:13px;
+  color:var(--ink);outline:none;
+  transition:border-color .15s;
+}
+.search-input::placeholder{color:var(--ink4)}
+.search-input:focus{border-color:var(--ocean-light)}
+
+.sidebar-scroll{flex:1;overflow-y:auto;padding:6px 0}
+.sidebar-scroll::-webkit-scrollbar{width:4px}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:var(--sand3)}
+
+.sec-label{
+  font-family:var(--f-mono);font-size:8.5px;
+  letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--ink4);
+  padding:10px 14px 5px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--rule)}
+
+.doc-item{
+  display:flex;align-items:baseline;
+  gap:9px;padding:9px 14px;
+  cursor:pointer;
+  border-left:2px solid transparent;
+  transition:background .12s,border-left-color .12s;
+}
+.doc-item:hover{background:rgba(42,100,150,0.06);border-left-color:rgba(42,100,150,0.2)}
+.doc-item.active{background:var(--ocean-pale);border-left-color:var(--ocean)}
+.doc-item.hidden{display:none}
+.di-num{
+  font-family:var(--f-mono);font-size:10px;
+  color:var(--ink4);flex-shrink:0;width:20px;
+}
+.di-title{
+  font-size:13px;color:var(--ink2);line-height:1.4;
+  transition:color .12s;
+}
+.doc-item:hover .di-title,.doc-item.active .di-title{color:var(--ocean);font-weight:500}
+
+/* History */
+.sidebar-history{
+  border-top:1px solid var(--rule);flex-shrink:0;
+  max-height:185px;overflow-y:auto;
+}
+.history-item{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 14px;cursor:pointer;
+  transition:background .12s;
+}
+.history-item:hover{background:rgba(42,100,150,0.05)}
+.h-dot{width:5px;height:5px;border-radius:50%;background:var(--sand3);flex-shrink:0}
+.h-text{
+  font-size:12px;color:var(--ink3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:color .12s;
+}
+.history-item:hover .h-text{color:var(--ocean)}
+.h-empty{padding:10px 14px;font-size:12px;color:var(--ink4);font-style:italic}
+
+/* ── CONTENT ── */
+.content{
+  grid-column:2;grid-row:2;
+  position:relative;overflow:hidden;
+  background:var(--white);
+}
+
+/* HOME */
+.home{
+  position:absolute;inset:0;
+  overflow-y:auto;
+  background:var(--sand);
+  padding:52px 60px 80px;
+}
+.home::-webkit-scrollbar{width:6px}
+.home::-webkit-scrollbar-thumb{background:var(--sand3)}
+.home.hidden{display:none}
+
+.home-eyebrow{
+  font-family:var(--f-mono);font-size:9px;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--ink4);margin-bottom:16px;
+}
+.home-title{
+  font-family:var(--f-display);
+  font-size:46px;font-weight:600;
+  line-height:1.05;color:var(--ink);
+  letter-spacing:-.3px;margin-bottom:8px;
+}
+.home-title em{color:var(--ocean);font-style:italic}
+.home-bar{
+  width:36px;height:3px;
+  background:var(--python-gold);
+  border-radius:2px;
+  margin:20px 0;
+}
+.home-desc{
+  font-size:16px;color:var(--ink3);
+  line-height:1.75;max-width:500px;
+  margin-bottom:28px;
+}
+
+.start-btn{
+  display:inline-flex;align-items:center;
+  gap:12px;background:var(--python-blue);
+  color:#fff;border:none;cursor:pointer;
+  padding:13px 22px;
+  font-family:var(--f-body);font-size:14px;font-weight:500;
+  transition:background .15s;
+}
+.start-btn:hover{background:var(--ocean-light)}
+.start-btn-sub{
+  font-family:var(--f-mono);font-size:9px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  color:rgba(255,255,255,0.45);
+  display:block;margin-top:2px;
+}
+
+/* Chapter grid */
+.grid-label{
+  font-family:var(--f-mono);font-size:9px;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--ink4);margin:48px 0 18px;
+  display:flex;align-items:center;gap:14px;
+}
+.grid-label::after{content:'';flex:1;height:1px;background:var(--rule)}
+
+.ch-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  border:1px solid var(--rule);
+}
+.ch-card{
+  padding:20px 24px 18px;
+  border-right:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);
+  cursor:pointer;
+  border-left:2px solid transparent;
+  transition:background .13s,border-left-color .13s;
+}
+.ch-card:nth-child(2n){border-right:none}
+.ch-card:nth-last-child(-n+2){border-bottom:none}
+.ch-card:last-child:nth-child(odd){grid-column:span 2;border-right:none}
+.ch-card:hover{background:var(--ocean-pale);border-left-color:var(--ocean)}
+.ch-num{
+  font-family:var(--f-mono);font-size:9px;
+  letter-spacing:2px;color:var(--ink4);margin-bottom:5px;
+}
+.ch-title{
+  font-family:var(--f-display);font-size:15.5px;
+  font-weight:500;color:var(--ink);line-height:1.35;
+  transition:color .13s;
+}
+.ch-card:hover .ch-title{color:var(--ocean)}
+
+/* IFRAME */
+.reader{
+  position:absolute;inset:0;
+  border:none;width:100%;height:100%;
+  display:none;background:var(--white);
+}
+.reader.visible{display:block}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-brand" onclick="goHome()">
+      <span class="brand-icon">🐍</span>
+      <div>
+        <span class="brand-name">Python Tutorial</span>
+        <span class="brand-sub">Official Docs</span>
+      </div>
+    </div>
+    <div class="topbar-nav">
+      <button class="nav-btn" id="btnBack" onclick="goBack()" disabled title="Back (Alt+←)">&#8592;</button>
+      <button class="nav-btn" id="btnFwd"  onclick="goFwd()"  disabled title="Forward (Alt+→)">&#8594;</button>
+    </div>
+    <div class="topbar-crumb">
+      <span class="crumb-home" onclick="goHome()">Index</span>
+      <span class="crumb-sep" id="sep" style="display:none">/</span>
+      <span class="crumb-title" id="crumb"></span>
+    </div>
+    <button class="topbar-index-btn" onclick="goHome()">&#8962; All Chapters</button>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-search">
+      <input class="search-input" id="searchInput" type="text"
+             placeholder="Search chapters  (/)" oninput="filterDocs(this.value)">
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="sec-label">Chapters</div>
+
+      <div class="doc-item" data-f="Pages/Doc 2: Using the Python Interpreter.html" data-t="Using the Python Interpreter" onclick="openDoc(this)">
+        <span class="di-num">02</span><span class="di-title">Using the Python Interpreter</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 3: An Informal Introduction to Python.html" data-t="An Informal Introduction to Python" onclick="openDoc(this)">
+        <span class="di-num">03</span><span class="di-title">An Informal Introduction to Python</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 4: More Control Flow Tools.html" data-t="More Control Flow Tools" onclick="openDoc(this)">
+        <span class="di-num">04</span><span class="di-title">More Control Flow Tools</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 5: Data Structures.html" data-t="Data Structures" onclick="openDoc(this)">
+        <span class="di-num">05</span><span class="di-title">Data Structures</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 6: Modules.html" data-t="Modules" onclick="openDoc(this)">
+        <span class="di-num">06</span><span class="di-title">Modules</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 7: Input and Output.html" data-t="Input and Output" onclick="openDoc(this)">
+        <span class="di-num">07</span><span class="di-title">Input and Output</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 8: Errors and Exceptions.html" data-t="Errors and Exceptions" onclick="openDoc(this)">
+        <span class="di-num">08</span><span class="di-title">Errors and Exceptions</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 9: Classes.html" data-t="Classes" onclick="openDoc(this)">
+        <span class="di-num">09</span><span class="di-title">Classes</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 10: Brief Tour of the Standard Library.html" data-t="Brief Tour of the Standard Library" onclick="openDoc(this)">
+        <span class="di-num">10</span><span class="di-title">Brief Tour of the Standard Library</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 11: Brief Tour of the Standard Library — Part II.html" data-t="Standard Library — Part II" onclick="openDoc(this)">
+        <span class="di-num">11</span><span class="di-title">Standard Library — Part II</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 12: Virtual Environments and Packages.html" data-t="Virtual Environments and Packages" onclick="openDoc(this)">
+        <span class="di-num">12</span><span class="di-title">Virtual Environments and Packages</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 13: What Now?.html" data-t="What Now?" onclick="openDoc(this)">
+        <span class="di-num">13</span><span class="di-title">What Now?</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 14: Interactive Input Editing and History Substitution.html" data-t="Interactive Input Editing" onclick="openDoc(this)">
+        <span class="di-num">14</span><span class="di-title">Interactive Input Editing</span>
+      </div>
+      <div class="doc-item" data-f="Pages/Doc 15: Floating Point Arithmetic: Issues and Limitations.html" data-t="Floating Point Arithmetic" onclick="openDoc(this)">
+        <span class="di-num">15</span><span class="di-title">Floating Point Arithmetic</span>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="sidebar-history" id="historyPanel">
+      <div class="sec-label">Recent</div>
+      <div class="h-empty" id="hEmpty">Nothing visited yet</div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- HOME SCREEN -->
+    <div class="home" id="home">
+      <div class="home-eyebrow">Python 3 &nbsp;·&nbsp; Official Tutorial</div>
+      <div class="home-title"><em>Learn</em> Python,<br>one chapter at a time.</div>
+      <div class="home-bar"></div>
+      <div class="home-desc">14 chapters covering everything from the interpreter to floating point arithmetic. Click a chapter or use the sidebar to begin reading.</div>
+      <button class="start-btn" onclick="openByIdx(0)">
+        <div>
+          <span>Start with Chapter 02</span>
+          <span class="start-btn-sub">Using the Python Interpreter</span>
+        </div>
+        <span style="font-size:16px;opacity:.7">&#8594;</span>
+      </button>
+
+      <div class="grid-label">All Chapters</div>
+      <div class="ch-grid">
+        <div class="ch-card" onclick="openByIdx(0)"><div class="ch-num">Chapter 02</div><div class="ch-title">Using the Python Interpreter</div></div>
+        <div class="ch-card" onclick="openByIdx(1)"><div class="ch-num">Chapter 03</div><div class="ch-title">An Informal Introduction to Python</div></div>
+        <div class="ch-card" onclick="openByIdx(2)"><div class="ch-num">Chapter 04</div><div class="ch-title">More Control Flow Tools</div></div>
+        <div class="ch-card" onclick="openByIdx(3)"><div class="ch-num">Chapter 05</div><div class="ch-title">Data Structures</div></div>
+        <div class="ch-card" onclick="openByIdx(4)"><div class="ch-num">Chapter 06</div><div class="ch-title">Modules</div></div>
+        <div class="ch-card" onclick="openByIdx(5)"><div class="ch-num">Chapter 07</div><div class="ch-title">Input and Output</div></div>
+        <div class="ch-card" onclick="openByIdx(6)"><div class="ch-num">Chapter 08</div><div class="ch-title">Errors and Exceptions</div></div>
+        <div class="ch-card" onclick="openByIdx(7)"><div class="ch-num">Chapter 09</div><div class="ch-title">Classes</div></div>
+        <div class="ch-card" onclick="openByIdx(8)"><div class="ch-num">Chapter 10</div><div class="ch-title">Brief Tour of the Standard Library</div></div>
+        <div class="ch-card" onclick="openByIdx(9)"><div class="ch-num">Chapter 11</div><div class="ch-title">Standard Library — Part II</div></div>
+        <div class="ch-card" onclick="openByIdx(10)"><div class="ch-num">Chapter 12</div><div class="ch-title">Virtual Environments and Packages</div></div>
+        <div class="ch-card" onclick="openByIdx(11)"><div class="ch-num">Chapter 13</div><div class="ch-title">What Now?</div></div>
+        <div class="ch-card" onclick="openByIdx(12)"><div class="ch-num">Chapter 14</div><div class="ch-title">Interactive Input Editing</div></div>
+        <div class="ch-card" onclick="openByIdx(13)"><div class="ch-num">Chapter 15</div><div class="ch-title">Floating Point Arithmetic</div></div>
+      </div>
+    </div>
+
+    <!-- IFRAME READER -->
+    <iframe class="reader" id="reader" title="Python Doc Reader"></iframe>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  const docs   = Array.from(document.querySelectorAll('.doc-item[data-f]'));
+  const frame  = document.getElementById('reader');
+  const home   = document.getElementById('home');
+  const crumb  = document.getElementById('crumb');
+  const sep    = document.getElementById('sep');
+  const bBack  = document.getElementById('btnBack');
+  const bFwd   = document.getElementById('btnFwd');
+  const hPanel = document.getElementById('historyPanel');
+  const hEmpty = document.getElementById('hEmpty');
+
+  let stack   = [];   // nav history of file paths
+  let pos     = -1;   // position in stack
+  let log     = [];   // sidebar "recent" list
+  let current = null; // currently displayed file
+
+  /* ── Open a doc by sidebar element ── */
+  window.openDoc = function(el){
+    _load(el.dataset.f, el.dataset.t);
+  };
+
+  /* ── Open by index in docs array ── */
+  window.openByIdx = function(i){
+    if(docs[i]) openDoc(docs[i]);
+  };
+
+  /* ── Core load function ── */
+  function _load(file, title){
+    // Push to nav stack (trim forward stack on new navigation)
+    if(stack[pos] !== file){
+      stack = stack.slice(0, pos + 1);
+      stack.push(file);
+      pos = stack.length - 1;
+    }
+    current = file;
+    _render(file, title);
+  }
+
+  function _render(file, title){
+    // Show iframe, hide home
+    home.classList.add('hidden');
+    frame.classList.add('visible');
+
+    // Load the file
+    frame.src = file;
+
+    // Crumb
+    crumb.textContent = title;
+    sep.style.display = '';
+
+    // Sidebar highlight
+    docs.forEach(d => d.classList.toggle('active', d.dataset.f === file));
+
+    // Nav buttons
+    bBack.disabled = pos <= 0;
+    bFwd.disabled  = pos >= stack.length - 1;
+
+    // History
+    _addToLog(file, title);
+
+    // Scroll active item into view
+    const a = document.querySelector('.doc-item.active');
+    if(a) a.scrollIntoView({block:'nearest'});
+
+    // Inject nav bar into iframe
+    frame.onload = function(){
+      try{ _inject(frame.contentDocument, title, file); }catch(e){}
+    };
+  }
+
+  /* ── Inject sticky nav bar into loaded page ── */
+  function _inject(doc, title, file){
+    if(!doc || doc.getElementById('__pynav')) return;
+
+    const idx  = docs.findIndex(d => d.dataset.f === file);
+    const prev = docs[idx - 1] || null;
+    const next = docs[idx + 1] || null;
+
+    const bar = doc.createElement('div');
+    bar.id = '__pynav';
+    Object.assign(bar.style, {
+      position:'sticky', top:'0', zIndex:'9999',
+      display:'flex', alignItems:'center', gap:'0',
+      background:'#306998', borderBottom:'2px solid #FFD43B',
+      fontFamily:'system-ui, sans-serif', fontSize:'13px',
+      padding:'0', height:'44px',
+      boxShadow:'0 2px 8px rgba(0,0,0,0.15)',
+      boxSizing:'border-box'
+    });
+
+    function _btn(label, action, enabled){
+      const b = doc.createElement('button');
+      b.textContent = label;
+      Object.assign(b.style, {
+        background:'none', border:'none', cursor:enabled?'pointer':'default',
+        color:enabled?'rgba(255,255,255,0.68)':'rgba(255,255,255,0.22)',
+        fontFamily:'inherit', fontSize:'11px',
+        letterSpacing:'1px', textTransform:'uppercase',
+        padding:'0 14px', height:'100%',
+        borderRight:'1px solid rgba(255,255,255,0.1)',
+        transition:'color .12s'
+      });
+      if(enabled){
+        b.onmouseover = function(){ this.style.color='#fff'; };
+        b.onmouseout  = function(){ this.style.color='rgba(255,255,255,0.68)'; };
+        b.onclick = action;
+      }
+      return b;
+    }
+
+    const titleEl = doc.createElement('span');
+    titleEl.textContent = title || '';
+    Object.assign(titleEl.style, {
+      flex:'1', padding:'0 14px',
+      color:'rgba(255,255,255,0.82)', fontWeight:'500',
+      whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis',
+      fontSize:'13px'
+    });
+
+    bar.appendChild(_btn('← Index',  function(){ window.parent.goHome(); }, true));
+    bar.appendChild(_btn('← Prev',   function(){ window.parent.openDoc(prev); }, !!prev));
+    bar.appendChild(titleEl);
+    bar.appendChild(_btn('Next →',   function(){ window.parent.openDoc(next); }, !!next));
+
+    if(doc.body) doc.body.insertBefore(bar, doc.body.firstChild);
+  }
+
+  /* ── Back / Forward ── */
+  window.goBack = function(){
+    if(pos > 0){
+      pos--;
+      const f   = stack[pos];
+      const el  = docs.find(d => d.dataset.f === f);
+      if(el){ current = f; _render(f, el.dataset.t); }
+    }
+  };
+  window.goFwd = function(){
+    if(pos < stack.length - 1){
+      pos++;
+      const f  = stack[pos];
+      const el = docs.find(d => d.dataset.f === f);
+      if(el){ current = f; _render(f, el.dataset.t); }
+    }
+  };
+
+  /* ── Home ── */
+  window.goHome = function(){
+    frame.classList.remove('visible');
+    home.classList.remove('hidden');
+    crumb.textContent = '';
+    sep.style.display = 'none';
+    docs.forEach(d => d.classList.remove('active'));
+  };
+
+  /* ── History log ── */
+  function _addToLog(file, title){
+    log = log.filter(h => h.f !== file);
+    log.unshift({f:file, t:title});
+    log = log.slice(0, 8);
+    _renderLog();
+  }
+  function _renderLog(){
+    hPanel.querySelectorAll('.history-item').forEach(e => e.remove());
+    hEmpty.style.display = log.length ? 'none' : '';
+    log.forEach(h => {
+      const el = document.createElement('div');
+      el.className = 'history-item';
+      el.innerHTML = '<div class="h-dot"></div><span class="h-text">'+_esc(h.t)+'</span>';
+      el.onclick = function(){
+        const d = docs.find(x => x.dataset.f === h.f);
+        if(d) openDoc(d);
+      };
+      hPanel.appendChild(el);
+    });
+  }
+  function _esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+  /* ── Search ── */
+  window.filterDocs = function(q){
+    q = q.toLowerCase().trim();
+    docs.forEach(d => {
+      const match = !q || d.dataset.t.toLowerCase().includes(q)
+                       || d.querySelector('.di-num').textContent.includes(q);
+      d.classList.toggle('hidden', !match);
+    });
+  };
+
+  /* ── Keyboard ── */
+  document.addEventListener('keydown', function(e){
+    if(e.target.tagName === 'INPUT') return;
+    if(e.altKey && e.key === 'ArrowLeft')  { e.preventDefault(); goBack(); }
+    if(e.altKey && e.key === 'ArrowRight') { e.preventDefault(); goFwd(); }
+    if(e.key === 'Escape') goHome();
+    if(e.key === '/'){
+      e.preventDefault();
+      document.getElementById('searchInput').focus();
+    }
+  });
+
+  /* ── Session persistence — resume last page ── */
+  try{
+    const saved = sessionStorage.getItem('py_last');
+    if(saved){
+      const s = JSON.parse(saved);
+      const el = docs.find(d => d.dataset.f === s.f);
+      if(el){ stack.push(s.f); pos=0; current=s.f; _render(s.f, s.t); }
+    }
+  }catch(e){}
+  window.addEventListener('beforeunload', function(){
+    if(current){
+      const el = docs.find(d => d.dataset.f === current);
+      try{ sessionStorage.setItem('py_last', JSON.stringify({f:current, t:el?el.dataset.t:''})); }catch(e){}
+    }
+  });
+})();
+</script>
+</body>
+</html>

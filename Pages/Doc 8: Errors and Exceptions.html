@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — Errors and Exceptions</title>
+
+<!-- Robust Script Loading for Skulpt -->
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js" type="text/javascript"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js" type="text/javascript"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-list{list-style:none}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.finding-item:last-child{border:none;padding-bottom:0}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.concept-list{list-style:none}
+.ci{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.55;align-items:flex-start}
+.ci:last-child{border:none;padding-bottom:0}
+.ci-num{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;margin-top:3px}
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.gotcha{background:var(--c-amber)}
+.vuln-stripe.pattern{background:var(--c-green)}
+.vuln-stripe.advanced{background:var(--c-teal)}
+.vuln-stripe.exercise{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.vh-row{display:flex;justify-content:space-between;align-items:flex-end}
+.vh-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vtag{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.vtag.b{color:var(--c-blue)}.vtag.t{color:var(--c-teal)}.vtag.g{color:var(--c-green)}.vtag.a{color:var(--c-amber)}.vtag.n{color:var(--ink4)}
+.vtag-sep{color:var(--rule);font-family:var(--f-mono)}
+.cvss-box{text-align:right;flex-shrink:0}
+.cvss-val{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.cvss-val.b{color:var(--c-blue)}.cvss-val.t{color:var(--c-teal)}.cvss-val.a{color:var(--c-amber)}
+.cvss-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-top:4px}
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.ic-val.b{color:var(--c-blue)}.ic-val.t{color:var(--c-teal)}.ic-val.g{color:var(--c-green)}.ic-val.a{color:var(--c-amber)}.ic-val.r{color:var(--c-red)}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.plain-body strong{color:var(--ink);font-weight:600}
+.plain-body code{font-family:var(--f-mono);font-size:13px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-block-label{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;margin-top:16px}
+.code-block-label:first-of-type{margin-top:0}
+.code-col-verdict{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.code-col-verdict.note{color:var(--c-blue)}.code-col-verdict.bad{color:var(--c-red)}.code-col-verdict.good{color:var(--c-green)}
+.code-col-verdict.gotcha{color:var(--c-amber)}
+.code-col-verdict.advanced{color:var(--c-teal)}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.code-wrap{overflow:hidden;border:1px solid var(--rule)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .kw{color:#e07878}pre .fn{color:#79b5d4}pre .str{color:#99c5a0}pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+
+/* Interactive Exercise Styles */
+.ex-workspace{display:none;padding:32px 36px;background:var(--paper2);border-top:1px solid var(--rule)}
+.ex-workspace.active{display:block}
+.ex-editor{width:100%;height:160px;background:#1a1f2e;color:#fff;font-family:var(--f-mono);padding:16px;border:none;border-radius:4px;margin-bottom:12px;outline:none;resize:vertical}
+.ex-controls{display:flex;gap:12px}
+.ex-btn{padding:10px 20px;border:none;border-radius:4px;font-family:var(--f-mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.ex-btn.run{background:var(--c-blue);color:#fff}
+.ex-btn.check{background:var(--c-green);color:#fff}
+.ex-btn.start{background:var(--ink);color:#fff;margin-top:20px}
+.ex-output{margin-top:16px;padding:12px;background:#fff;border:1px solid var(--rule);font-family:var(--f-mono);font-size:12px;min-height:40px;white-space:pre-wrap;color:var(--ink2)}
+.feedback{margin-top:12px;font-size:13px;font-weight:600;font-family:var(--f-body)}
+.feedback.success{color:var(--c-green)}.feedback.fail{color:var(--c-red)}
+
+.ex-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:9px;font-family:var(--f-mono);text-transform:uppercase;margin-bottom:8px}
+.ex-tag.easy{background:var(--c-green);color:#fff}
+.ex-tag.medium{background:var(--c-amber);color:#fff}
+.ex-tag.hard{background:var(--c-red);color:#fff}
+
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+@media(max-width:900px){
+  .page,.cover{padding:0 28px}
+  .summary-grid,.code-section,.two-context{grid-template-columns:1fr}
+  .code-col-side,.ctx-col{border-right:none;border-bottom:1px solid var(--paper2)}
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 8</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">Errors and Exceptions</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">An exhaustive breakdown detailing how the interpreter detects, intercepts, and manages failures. This report covers the mechanical differences between grammar violations and execution faults, and how to construct safety nets to prevent application crashes.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">6</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Mixed</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">25 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>error_handling.py</span>
+    <span>custom_errors.py</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>Managing failures gracefully to prevent abrupt program termination.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">Globality Context</div>
+      <div class="plain-body">
+        The Python interpreter evaluates code in two distinct phases: translation and execution. If the text violates the strict grammar rules of the language, the translation phase fails completely. If the grammar succeeds but the logic requests an impossible mathematical or structural operation, the execution phase fails. This report details how developers utilize the <code>try</code> and <code>except</code> statements to build architectural safety nets around fragile code. It explains how to force these failures intentionally using the <code>raise</code> keyword, and how to guarantee that critical cleanup instructions run utilizing the <code>finally</code> keyword.
+      </div>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Core Terminology</div>
+      <ul style="list-style:none">
+        <li class="finding-item"><div class="fi-tag b">Parsing</div><div class="fi-rule"></div><div>The mechanical process where the interpreter reads raw text and attempts to map it to valid Python grammar before any code actually runs.</div></li>
+        <li class="finding-item"><div class="fi-tag t">Exception</div><div class="fi-rule"></div><div>A specific object instantiated by the interpreter during runtime to represent an impossible logical operation, such as dividing by zero.</div></li>
+        <li class="finding-item"><div class="fi-tag g">Traceback</div><div class="fi-rule"></div><div>A diagnostic text block generated during a crash. It prints the exact file sequence and line numbers that triggered the Exception.</div></li>
+        <li class="finding-item"><div class="fi-tag a">Inheritance</div><div class="fi-rule"></div><div>The structural process of creating a new Class blueprint by copying and modifying an existing built-in blueprint.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">The standard flow of protecting code. If an error occurs, the interpreter forces the flow to jump into the handler block.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>Syntax Errors vs. Exceptions</h2>
+      <p>Understanding the two distinct phases of program failure.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · ERRORS · IDENTIFICATION</div>
+      <div class="vh-title">Distinguish between structural parsing failures and active execution failures.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Syntax</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Runtime</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Parsing Phase</div><div class="ic-val a">SyntaxError</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Running Phase</div><div class="ic-val r">Exceptions</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Reporting</div><div class="ic-val t">Traceback Stack</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Result</div><div class="ic-val b">Program Terminates</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Before the Python interpreter executes any logic, it executes the Parsing phase. It scans the raw text to verify the structure matches the language grammar rules. Omitting a required colon or mismatching parentheses forces the interpreter to generate a Syntax Error. Because the structure is invalid, execution never begins. If the grammar proves correct, the interpreter begins the execution phase. An operation might subsequently request an invalid action, such as mathematically adding a string to an integer. The interpreter halts execution, instantiates an Exception object, and prints a Traceback to the terminal to map the location of the failure.
+      </div>
+    </div>
+
+    <div class="code-section">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Syntax Error Example</div>
+        <div class="code-col-filepath">error_handling.py</div>
+        <div class="code-col-verdict bad"><i class="fa-solid fa-circle-xmark"></i>Parsing Failure</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># Missing a colon after True</span>
+<span class="hl-a">while True print('Hello world')</span>
+
+<span class="cmt"># Output:</span>
+<span class="cmt">#   File "error_handling.py", line 2</span>
+<span class="cmt">#     while True print('Hello world')</span>
+<span class="cmt">#                    ^</span>
+<span class="cmt"># SyntaxError: invalid syntax</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>error_handling.py</code>, the developer constructs a <code>while</code> loop. The structural rules of the Python language mandate that a colon <code>:</code> character must physically append to the evaluation condition.<br><br>
+          The developer omits the colon. During the initial Parsing phase, the interpreter encounters the text <code>print</code> where it expects a colon. The interpreter cannot resolve the discrepancy.<br><br>
+          The interpreter abandons the file completely. It outputs the exact file name and line number to the terminal. It visually isolates the invalid gap utilizing a caret symbol <code>^</code>. It identifies the categorical failure as a <code>SyntaxError</code>.
+        </div>
+      </div>
+      <div class="code-col-side">
+        <div class="code-col-kicker">Exception Example</div>
+        <div class="code-col-filepath">error_handling.py</div>
+        <div class="code-col-verdict bad"><i class="fa-solid fa-circle-xmark"></i>Execution Failure</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># The syntax is correct, but the logic is flawed.</span>
+<span class="hl-a">result = 10 * (1 / 0)</span>
+
+<span class="cmt"># Output:</span>
+<span class="cmt"># Traceback (most recent call last):</span>
+<span class="cmt">#   File "error_handling.py", line 2, in <module></span>
+<span class="cmt">#     result = 10 * (1 / 0)</span>
+<span class="cmt"># ZeroDivisionError: division by zero</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>error_handling.py</code>, the developer structures an assignment operation. The parentheses, the multiplication asterisk, and the division slash all adhere perfectly to Python grammar. The Parsing phase succeeds. The interpreter begins executing the program.<br><br>
+          During the execution sequence, the interpreter evaluates the isolated expression <code>(1 / 0)</code>. Mathematics forbids division by zero. The hardware cannot process the instruction.<br><br>
+          The interpreter aborts the evaluation. It instantiates a specific object named <code>ZeroDivisionError</code> in memory. Because the developer provided no instructions to manage this object, the interpreter triggers a fatal crash. It generates a Traceback block, detailing the sequential path of files and lines that led directly to the execution failure.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>Handling Exceptions</h2>
+      <p>Intercepting errors to prevent application crashes.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · CONTROL FLOW · TRY-EXCEPT</div>
+      <div class="vh-title">Implement try and except blocks to intercept and redirect specific errors.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">try</span><span class="vtag-sep">/</span>
+          <span class="vtag n">except</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Developers construct programmatic safety nets to manage predictable failures. The developer encapsulates the fragile code instructions within a <code>try</code> block. The interpreter processes this block actively. If execution succeeds, the interpreter bypasses all error logic. If an operation fails, the interpreter aborts the remainder of the <code>try</code> block instantly. It subsequently scans the file for an <code>except</code> block designed to catch that exact category of error. If the interpreter locates a matching <code>except</code> block, it diverts execution into that block. This architectural redirection allows the program to process alternative recovery logic instead of triggering a fatal Traceback crash.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Exception Handling Flow</div>
+      <div class="diag-caption">The program attempts the code. If an error matches the except clause, it runs the recovery code.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow1" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Try / Except Structure</div>
+        <div class="code-col-filepath">error_handling.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Graceful Recovery</div>
+        <div class="code-wrap"><pre>
+def convert_to_integer(user_input):
+<span class="hl-b">    try:</span>
+        <span class="cmt"># Attempt the risky operation</span>
+<span class="hl-t">        number = int(user_input)</span>
+        print("Conversion successful.")
+<span class="hl-g">    except ValueError:</span>
+        <span class="cmt"># This block only runs if a ValueError happens above</span>
+<span class="hl-g">        print("Oops! That was not a valid number.")</span>
+        
+convert_to_integer("42")
+<span class="cmt"># Output: Conversion successful.</span>
+
+convert_to_integer("Hello")
+<span class="cmt"># Output: Oops! That was not a valid number.</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>error_handling.py</code>, the developer constructs a function to process external text.<br><br>
+          The instruction <code>try:</code> initializes a protected operational block. The interpreter monitors the subsequent indented instructions rigorously.<br><br>
+          The instruction <code>number = int(user_input)</code> invokes the integer conversion function. If the invoking code supplies the text string "42", the function processes the conversion successfully. The interpreter executes the subsequent print statement and entirely ignores the <code>except</code> block.<br><br>
+          Conversely, if the invoking code supplies the text string "Hello", the <code>int()</code> function fails. The interpreter instantiates a <code>ValueError</code> object. The interpreter immediately halts execution of the <code>try</code> block. It ignores the "Conversion successful." print statement completely.<br><br>
+          The interpreter evaluates the instruction <code>except ValueError:</code>. It confirms the instantiated error object perfectly matches the declared category. It diverts the execution path into this indented block. The interpreter outputs the warning text. Because the code handles the exception object successfully, the interpreter concludes the function normally, returning control to the primary application without triggering a crash.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s03">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>The Else Clause</h2>
+      <p>Executing secondary logic exclusively upon success.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-003 · CONTROL FLOW · ELSE-CLAUSE</div>
+      <div class="vh-title">Restrict specific instructions to execute only if the try block avoids errors entirely.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Pattern</span><span class="vtag-sep">/</span>
+          <span class="vtag n">try</span><span class="vtag-sep">/</span>
+          <span class="vtag n">else</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A developer must restrict the <code>try</code> block to encapsulate solely the specific line of code vulnerable to failure. Expanding a <code>try</code> block to encompass safe, secondary logic risks intercepting unpredictable exceptions accidentally. Python resolves this architectural dilemma by providing the optional <code>else</code> clause. The interpreter executes the indented instructions within the <code>else</code> block if, and only if, the <code>try</code> block completes its entire sequence without instantiating a single exception object.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Try / Except / Else Structure</div>
+        <div class="code-col-filepath">error_handling.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Minimizing the Try block</div>
+        <div class="code-wrap"><pre>
+def read_file(filename):
+    <span class="hl-b">try:</span>
+        <span class="cmt"># Only the file opening is risky</span>
+<span class="hl-t">        f = open(filename, 'r')</span>
+    <span class="hl-g">except OSError as err:</span>
+        print(f"Cannot open file. Reason: {err}")
+    <span class="hl-b">else:</span>
+        <span class="cmt"># This runs only if the file opened successfully</span>
+        print(f"{filename} has {len(f.readlines())} lines.")
+        f.close()
+
+read_file('missing_file.txt')
+<span class="cmt"># Output: Cannot open file. Reason: [Errno 2] No such file or directory: 'missing_file.txt'</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>error_handling.py</code>, the developer restricts the <code>try</code> block to contain exactly one instruction: <code>f = open(filename, 'r')</code>. This isolation ensures the interpreter monitors exclusively the hardware-level file allocation process.<br><br>
+          The instruction <code>except OSError as err:</code> commands the interpreter to intercept operating system failures. The <code>as err</code> syntax commands the interpreter to capture the active exception object and bind it directly to the local variable <code>err</code>. The subsequent instruction evaluates <code>err</code> within an f-string to extract and print the exact diagnostic data contained inside the exception object.<br><br>
+          The instruction <code>else:</code> establishes a success-dependent block. If the <code>open()</code> function succeeds, the interpreter bypasses the <code>except</code> block completely and diverts into the <code>else</code> block. It executes the file reading and closing procedures here. This architectural separation guarantees that if the <code>f.readlines()</code> function triggers a completely different exception, the previous <code>OSError</code> interception net will not improperly swallow it.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s04">
+  <div class="sec-label">
+    <div class="sec-num">04</div>
+    <div class="sec-text">
+      <h2>Raising Exceptions</h2>
+      <p>Forcing the instantiation of an error state.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-004 · LOGIC · RAISE</div>
+      <div class="vh-title">Utilize the raise keyword to intentionally trigger a specific exception object.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">raise</span><span class="vtag-sep">/</span>
+          <span class="vtag n">validation</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        A program occasionally encounters an invalid logical state, even if the raw grammar and mathematics execute correctly. If a user supplies a negative integer for a birth year, the system must reject it. In these instances, the developer utilizes the <code>raise</code> keyword. The <code>raise</code> keyword commands the interpreter to manually instantiate a specific exception object and forcefully abort the current execution path. This transmits the error object outward, forcing the invoking architecture to intercept and handle the logical violation.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Triggering Errors</div>
+        <div class="code-col-filepath">error_handling.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Enforcing logic rules</div>
+        <div class="code-wrap"><pre>
+def set_age(age):
+    if age < 0:
+        <span class="cmt"># Intentionally trigger an error with a custom message</span>
+<span class="hl-b">        raise ValueError("Age cannot be negative.")</span>
+    print(f"Age set to {age}")
+
+try:
+<span class="hl-t">    set_age(-5)</span>
+except ValueError as e:
+<span class="hl-g">    print(f"Caught an error: {e}")</span>
+
+<span class="cmt"># Output: Caught an error: Age cannot be negative.</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>error_handling.py</code>, the function <code>set_age</code> implements an <code>if</code> statement to evaluate the incoming integer. If the integer evaluates to a negative number, the system identifies a logical flaw.<br><br>
+          The instruction <code>raise ValueError("Age cannot be negative.")</code> executes. The <code>raise</code> keyword commands the interpreter to halt processing immediately. The interpreter instantiates a new <code>ValueError</code> object in memory, embeds the custom text string into the object's core parameters, and ejects the object outward to crash the function.<br><br>
+          Because the developer invoked <code>set_age(-5)</code> within an active <code>try</code> block, the interpreter catches the ejected <code>ValueError</code> object. The <code>except ValueError as e:</code> block intercepts the object, extracts the custom text message, and outputs it to the display safely.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s05">
+  <div class="sec-label">
+    <div class="sec-num">05</div>
+    <div class="sec-text">
+      <h2>Clean-up Actions</h2>
+      <p>Guaranteeing execution with the finally clause.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-005 · RESOURCE MANAGEMENT · FINALLY</div>
+      <div class="vh-title">Force the interpreter to execute code regardless of error state.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">finally</span><span class="vtag-sep">/</span>
+          <span class="vtag n">cleanup</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        Applications interact with external systems, claiming physical resources such as network ports or file access locks. If an unexpected exception crashes the application, the operating system may retain those locks indefinitely, creating resource leaks. The Python architecture prevents this via the <code>finally</code> clause. A <code>finally</code> block attaches to the termination point of a <code>try</code> sequence. The interpreter enforces an absolute guarantee: it will execute the code residing inside the <code>finally</code> block under every conceivable circumstance. It executes upon total success, it executes after an <code>except</code> block recovers the program, and it executes mere microseconds before an unhandled exception violently terminates the software.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Finally Execution Flow</div>
+      <div class="diag-caption">The finally block executes on the successful path AND the error path.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow2" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">The Finally Block</div>
+        <div class="code-col-filepath">error_handling.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Resource protection</div>
+        <div class="code-wrap"><pre>
+def divide(x, y):
+    <span class="hl-b">try:</span>
+        result = x / y
+    <span class="hl-t">except ZeroDivisionError:</span>
+        print("division by zero!")
+    <span class="hl-g">finally:</span>
+        print("executing finally clause")
+
+divide(2, 1)
+<span class="cmt"># Output:</span>
+<span class="cmt"># executing finally clause</span>
+<span class="cmt"># (The function succeeded silently, but finally ran)</span>
+
+divide(2, 0)
+<span class="cmt"># Output:</span>
+<span class="cmt"># division by zero!</span>
+<span class="cmt"># executing finally clause</span>
+<span class="cmt"># (The exception was intercepted, and finally ran afterward)</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>error_handling.py</code>, the developer constructs a <code>try</code> block to encapsulate a division operation. The developer appends an <code>except</code> block to intercept specific mathematical failures.<br><br>
+          The instruction <code>finally:</code> defines the absolute termination block. The <code>print</code> statement within represents a critical system clean-up procedure, such as commanding a database to sever its active connection.<br><br>
+          When the developer invokes <code>divide(2, 1)</code>, the arithmetic resolves perfectly. The interpreter bypasses the <code>except</code> block. Before concluding the function, the interpreter diverts to the <code>finally</code> block, executes the print instruction, and terminates.<br><br>
+          When the developer invokes <code>divide(2, 0)</code>, the arithmetic fails. The interpreter diverts to the <code>except</code> block and outputs the warning text. Upon completing the warning output, the interpreter immediately diverts to the <code>finally</code> block, executes the print instruction, and terminates. If the developer supplied a string object instead of an integer, the interpreter would fail to find a matching <code>except</code> block. In this scenario, the interpreter would freeze the crash sequence, jump down to execute the <code>finally</code> block, and then resume the fatal crash sequence.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s06">
+  <div class="sec-label">
+    <div class="sec-num">06</div>
+    <div class="sec-text">
+      <h2>User-defined Exceptions</h2>
+      <p>Instantiating customized error architecture.</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe advanced"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-006 · ARCHITECTURE · CUSTOM-ERRORS</div>
+      <div class="vh-title">Define bespoke error objects utilizing structural inheritance.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag t">Advanced</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Classes</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Inheritance</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Advanced</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">Globality Context</div>
+      <div class="plain-body">
+        The built-in objects like <code>ValueError</code> provide generic classifications. Advanced applications demand highly specific, domain-relevant error classifications. Developers accomplish this by constructing custom Exceptions. The developer executes the <code>class</code> keyword to define a new architectural blueprint. The developer implements Inheritance, a mechanism that commands the interpreter to copy the internal mechanics of the standard <code>Exception</code> blueprint directly into the new blueprint. The developer can subsequently utilize the <code>raise</code> keyword to instantiate this newly minted object, enabling precise, targeted interception downstream.
+      </div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Custom Exception Classes</div>
+        <div class="code-col-filepath">custom_errors.py</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Domain-specific failures</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># Create a new custom error blueprint</span>
+<span class="hl-b">class InvalidStateError(Exception):</span>
+    <span class="hl-t">pass</span>
+
+def update_status(status):
+    if status != "active":
+        <span class="cmt"># Raise the new custom error</span>
+<span class="hl-g">        raise InvalidStateError("Status must be active.")</span>
+
+try:
+    update_status("sleeping")
+<span class="hl-a">except InvalidStateError as err:</span>
+    print(f"System halted: {err}")
+
+<span class="cmt"># Output: System halted: Status must be active.</span></pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In <code>custom_errors.py</code>, the instruction <code>class InvalidStateError(Exception):</code> commands the interpreter to instantiate a new blueprint object in memory. The word <code>class</code> identifies the structural definition. <code>InvalidStateError</code> constitutes the exact assigned name. The parentheses enclosing <code>(Exception)</code> command the interpreter to execute Inheritance, duplicating all default behaviors and required formatting from the core language Exception object into this new structure.<br><br>
+          The developer supplies the <code>pass</code> statement. The interpreter requires no additional internal logic; the unique object name provides sufficient differentiation for the system.<br><br>
+          Within the function, the instruction <code>raise InvalidStateError("Status must be active.")</code> commands the interpreter to instantiate this precise custom object and halt execution. <br><br>
+          The primary <code>try</code> block catches the object. The instruction <code>except InvalidStateError as err:</code> intercepts this specific, custom object perfectly, bypassing all generic built-in nets.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<!-- Practical Exercises Section -->
+<div class="section-block" id="s_ex">
+  <div class="sec-label">
+    <div class="sec-num">07</div>
+    <div class="sec-text">
+      <h2>Practical Exercises</h2>
+      <p>Interactive tasks to verify your understanding of exception management.</p>
+    </div>
+  </div>
+
+  <!-- EASY -->
+  <div class="vuln" id="ex1">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag easy">Level: Easy</div>
+      <div class="vh-title">Exercise 1: Intercepting Arithmetic Errors</div>
+      <div class="plain-body">
+        Task: Create a variable named <code>result</code>. Construct a <code>try</code> block. Inside the block, assign the output of <code>10 / 0</code> to <code>result</code>. Construct an <code>except</code> block specifically targeting the <code>ZeroDivisionError</code> object. Inside the except block, reassign <code>result</code> to the integer <code>0</code> to recover the application safely.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex1-work')">Open Workspace</button>
+    </div>
+    <div id="ex1-work" class="ex-workspace">
+      <textarea id="ex1-code" class="ex-editor" spellcheck="false"># Construct the try/except blocks here</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex1')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx1()">Check Answer</button>
+      </div>
+      <div id="ex1-out" class="ex-output">Output will appear here...</div>
+      <div id="ex1-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- MEDIUM -->
+  <div class="vuln" id="ex2">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag medium">Level: Medium</div>
+      <div class="vh-title">Exercise 2: Instantiating Logical Exceptions</div>
+      <div class="plain-body">
+        Task: Define a function named <code>verify_input(text)</code>. Inside the function, evaluate if the length of <code>text</code> equals 0. If True, utilize the <code>raise</code> keyword to instantiate a <code>ValueError</code>. Outside the function, construct a <code>try</code> block that calls <code>verify_input("")</code>. Construct an <code>except</code> block targeting <code>ValueError</code>. Inside the except block, create a variable named <code>caught</code> and assign it the Boolean <code>True</code>.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex2-work')">Open Workspace</button>
+    </div>
+    <div id="ex2-work" class="ex-workspace">
+      <textarea id="ex2-code" class="ex-editor" spellcheck="false"># Define the function with raise, then wrap it in try/except</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex2')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx2()">Check Answer</button>
+      </div>
+      <div id="ex2-out" class="ex-output">Output will appear here...</div>
+      <div id="ex2-feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- HARD -->
+  <div class="vuln" id="ex3">
+    <div class="vuln-stripe exercise"></div>
+    <div class="vuln-head">
+      <div class="ex-tag hard">Level: Hard</div>
+      <div class="vh-title">Exercise 3: Resource Management Protocols</div>
+      <div class="plain-body">
+        Task: Initialize a variable named <code>status</code> with the string <code>"start"</code>. Construct a <code>try</code> block. Inside it, attempt to extract the item at index <code>5</code> from an empty List <code>[]</code>. Construct an <code>except</code> block targeting <code>IndexError</code>. Inside it, overwrite <code>status</code> with the string <code>"error"</code>. Construct a <code>finally</code> block. Inside it, utilize string concatenation (e.g., <code>status += "_done"</code>) to append the text <code>"_done"</code> to the <code>status</code> variable.
+      </div>
+      <button class="ex-btn start" onclick="toggleEx('ex3-work')">Open Workspace</button>
+    </div>
+    <div id="ex3-work" class="ex-workspace">
+      <textarea id="ex3-code" class="ex-editor" spellcheck="false"># Initialize status, build the try/except/finally structure</textarea>
+      <div class="ex-controls">
+        <button class="ex-btn run" onclick="runEx('ex3')">Run Code</button>
+        <button class="ex-btn check" onclick="checkEx3()">Check Answer</button>
+      </div>
+      <div id="ex3-out" class="ex-output">Output will appear here...</div>
+      <div id="ex3-feedback" class="feedback"></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">Syntax Errors</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Parsing Phase</code></td>
+          <td>The interpreter aborts initialization completely if the raw text violates grammatical structures (e.g., missing colons).</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Try / Except</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Execution Phase</code></td>
+          <td>The interpreter diverts execution flow into the <code>except ErrorName:</code> block to recover from runtime failures.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Else Clause</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Try Blocks</code></td>
+          <td>The interpreter executes the <code>else:</code> block exclusively when the <code>try</code> sequence finishes without generating Exception objects.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Raise Statement</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Logic Rules</code></td>
+          <td>The developer executes <code>raise ValueError("msg")</code> to force the interpreter to halt processing and eject an error object.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Finally Clause</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>Resource Cleanup</code></td>
+          <td>The interpreter guarantees the execution of the <code>finally:</code> block to manage unclosed resources prior to termination.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Custom Exceptions</td>
+          <td><span class="type-pill t">Advanced</span></td>
+          <td><code>Classes</code></td>
+          <td>The developer declares <code>class MyError(Exception): pass</code> to instruct the interpreter to inherit core error mechanics into a custom namespace.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed on"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>Errors and Exceptions</div>
+      <div>6 concepts · Chapter 8</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Documentation</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<script type="text/javascript">
+// Diagram Rendering Logic
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538',
+  arrowRight:'\uf061', clockRotate:'\uf1da', alertTriangle:'\uf071',
+  network:'\uf6ff'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a', RED='#b83226';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.shieldCheck, label: 'Try Protected Code' },
+    { icon: FA.alertTriangle, label: 'Error Occurs', alert: true },
+    { icon: FA.doorOpen, label: 'Run Exception Handler' }
+  ]},
+  flow1: { color: GREEN, steps: [
+    { icon: FA.code, label: 'Run Try Block' },
+    { icon: FA.filter, label: 'Match Exception Type' },
+    { icon: FA.circleCheck, label: 'Recover in Except', alert: true }
+  ]},
+  flow2: { color: TEAL, steps: [
+    { icon: FA.code, label: 'Execution Path' },
+    { icon: FA.exchange, label: 'Success or Failure' },
+    { icon: FA.lock, label: 'Finally Always Runs', alert: true }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+
+// ==========================================
+// INTERACTIVE EXERCISE ENGINE
+// ==========================================
+
+const exerciseStates = {
+    'ex1': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex2': { output: '', namespace: {}, executed: false, errorStr: '' },
+    'ex3': { output: '', namespace: {}, executed: false, errorStr: '' }
+};
+
+function toggleEx(id) {
+    document.getElementById(id).classList.toggle('active');
+}
+
+function builtinRead(x) {
+    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+        throw "File not found: '" + x + "'";
+    }
+    return Sk.builtinFiles["files"][x];
+}
+
+function runEx(id) {
+    var code = document.getElementById(id + "-code").value;
+    var outDiv = document.getElementById(id + "-out");
+    outDiv.innerHTML = '';
+    
+    exerciseStates[id].output = "";
+    exerciseStates[id].namespace = {};
+    exerciseStates[id].executed = true;
+    exerciseStates[id].errorStr = "";
+    
+    Sk.configure({
+        output: function(text) { 
+            exerciseStates[id].output += text;
+            outDiv.innerHTML += text; 
+        },
+        read: builtinRead,
+        __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(function() {
+        return Sk.importMainWithBody("<stdin>", false, code, true);
+    }).then(function(module) {
+        exerciseStates[id].namespace = module.$d;
+    }).catch(function(err) {
+        exerciseStates[id].errorStr = err.toString();
+        outDiv.innerHTML = "<span style='color:var(--c-red)'>" + err.toString() + "</span>";
+    });
+}
+
+// Testing Logic - Exercise 1 (Try / Except ZeroDivisionError)
+function checkEx1() {
+    let state = exerciseStates['ex1'];
+    let feed = document.getElementById('ex1-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Ensure you wrapped the division in a try block and caught ZeroDivisionError.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let resVar = state.namespace["result"];
+    
+    if (resVar && resVar.v === 0) {
+        feed.innerText = "✓ Correct: The interpreter encountered the division error, aborted the try block, and diverted execution to update the variable to 0.";
+        feed.className = "feedback success";
+    } else if (!resVar) {
+        feed.innerText = "✗ Incorrect: The variable 'result' was not found in memory.";
+        feed.className = "feedback fail";
+    } else {
+        feed.innerText = "✗ Incorrect: The exception was caught, but 'result' holds the value " + resVar.v + " instead of 0.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 2 (Raise and Try/Except)
+function checkEx2() {
+    let state = exerciseStates['ex2'];
+    let feed = document.getElementById('ex2-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". You successfully raised the error, but failed to catch it with a try/except block outside the function.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let caughtVar = state.namespace["caught"];
+    
+    if (caughtVar && caughtVar.v === true) {
+        feed.innerText = "✓ Correct: The function instantiated the ValueError, ejected it, and the external except block successfully intercepted the object.";
+        feed.className = "feedback success";
+    } else {
+        feed.innerText = "✗ Incorrect: The program did not crash, but the variable 'caught' is not set to True. Check your try/except logic.";
+        feed.className = "feedback fail";
+    }
+}
+
+// Testing Logic - Exercise 3 (Finally Clause)
+function checkEx3() {
+    let state = exerciseStates['ex3'];
+    let feed = document.getElementById('ex3-feedback');
+    
+    if (!state.executed) {
+        feed.innerText = "Please click 'Run Code' first.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (state.errorStr !== "") {
+        feed.innerText = "✗ Incorrect: The code crashed with " + state.errorStr + ". Ensure you caught IndexError.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    let statusVar = state.namespace["status"];
+    
+    if (!statusVar) {
+        feed.innerText = "✗ Incorrect: The variable 'status' was not found in memory.";
+        feed.className = "feedback fail";
+        return;
+    }
+
+    if (statusVar.v === "error_done") {
+        feed.innerText = "✓ Correct: The interpreter failed the extraction, ran the except block, and subsequently executed the finally block perfectly.";
+        feed.className = "feedback success";
+    } else if (statusVar.v === "error") {
+        feed.innerText = "✗ Incorrect: The exception was caught, but the finally block did not append '_done'.";
+        feed.className = "feedback fail";
+    } else {
+        feed.innerText = "✗ Incorrect: The logic sequence failed. The 'status' variable evaluates to: " + statusVar.v;
+        feed.className = "feedback fail";
+    }
+}
+</script>
+</body>
+</html>

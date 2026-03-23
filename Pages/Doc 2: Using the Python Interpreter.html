@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Explainer — Using the Python Interpreter</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1f2e;--ink2:#374151;--ink3:#5a6272;--ink4:#9ca3af;
+  --paper:#f7f6f2;--paper2:#eeece7;--white:#ffffff;--rule:#d8d4cb;
+  --c-blue:#1e40af;--c-teal:#0f766e;--c-green:#166534;--c-amber:#a0550a;--c-red:#b83226;
+  --f-display:'Cormorant Garamond',serif;--f-body:'Outfit',sans-serif;--f-mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.main{width:100%}
+.page{max-width:1100px;padding:0 64px;margin:0 auto}
+.cover{background:var(--ink);padding:80px 64px 72px;max-width:1100px;margin:0 auto}
+.cover-eyebrow{font-family:var(--f-mono);font-size:9.5px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,0.28);margin-bottom:28px}
+.cover-rule{width:36px;height:3px;background:var(--c-blue);margin-bottom:28px}
+.cover-title{font-family:var(--f-display);font-size:52px;font-weight:700;line-height:1;color:#fff;letter-spacing:-.3px;margin-bottom:6px}
+.cover-subtitle{font-family:var(--f-display);font-size:26px;font-weight:400;font-style:italic;color:rgba(255,255,255,0.3);margin-bottom:36px}
+.cover-desc{font-size:16px;color:rgba(255,255,255,0.45);font-weight:300;max-width:560px;line-height:1.8;margin-bottom:48px}
+.cover-scorecard{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.07)}
+.score-cell{padding:20px 22px;background:var(--ink)}
+.score-val{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:#fff}
+.score-lbl{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.22);margin-top:6px}
+.cover-files{margin-top:32px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:28px;flex-wrap:wrap}
+.cover-files span{font-family:var(--f-mono);font-size:9.5px;color:rgba(255,255,255,0.2);letter-spacing:.5px}
+.doc-divider{height:1px;background:var(--rule);margin:72px 0}
+.section-block{padding-top:72px}
+.sec-label{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px}
+.sec-num{font-family:var(--f-display);font-size:96px;font-weight:700;color:var(--rule);line-height:.85;flex-shrink:0;margin-top:-10px}
+.sec-text h2{font-family:var(--f-display);font-size:34px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.sec-text p{font-size:13px;color:var(--ink4);margin-top:5px;font-family:var(--f-mono);letter-spacing:.3px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sum-card{background:var(--white);border:1px solid var(--rule);padding:30px}
+.sum-card-label{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--paper2)}
+.finding-list{list-style:none}
+.finding-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--paper2);font-size:14.5px;color:var(--ink2);line-height:1.6;align-items:flex-start}
+.finding-item:last-child{border:none;padding-bottom:0}
+.fi-tag{font-family:var(--f-mono);font-size:9px;font-weight:700;flex-shrink:0;margin-top:3px;text-transform:uppercase}
+.fi-tag.b{color:var(--c-blue)}.fi-tag.t{color:var(--c-teal)}.fi-tag.g{color:var(--c-green)}.fi-tag.a{color:var(--c-amber)}
+.fi-rule{width:1px;background:var(--rule);flex-shrink:0;align-self:stretch}
+.concept-list{list-style:none}
+.ci{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--paper2);font-size:14px;color:var(--ink2);line-height:1.55;align-items:flex-start}
+.ci:last-child{border:none;padding-bottom:0}
+.ci-num{font-family:var(--f-mono);font-size:9px;font-weight:700;color:var(--ink4);flex-shrink:0;margin-top:3px}
+.vuln{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.vuln-stripe{height:3px}
+.vuln-stripe.concept{background:var(--c-blue)}
+.vuln-stripe.gotcha{background:var(--c-amber)}
+.vuln-stripe.pattern{background:var(--c-green)}
+.vuln-stripe.advanced{background:var(--c-teal)}
+.vuln-head{padding:32px 36px 28px;border-bottom:1px solid var(--paper2)}
+.vh-id{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.vh-title{font-family:var(--f-display);font-size:28px;font-weight:600;line-height:1.15;color:var(--ink);margin-bottom:14px}
+.vh-row{display:flex;justify-content:space-between;align-items:flex-end}
+.vh-meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vtag{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.vtag.b{color:var(--c-blue)}.vtag.t{color:var(--c-teal)}.vtag.g{color:var(--c-green)}.vtag.a{color:var(--c-amber)}.vtag.n{color:var(--ink4)}
+.vtag-sep{color:var(--rule);font-family:var(--f-mono)}
+.cvss-box{text-align:right;flex-shrink:0}
+.cvss-val{font-family:var(--f-display);font-size:32px;font-weight:700;line-height:1}
+.cvss-val.b{color:var(--c-blue)}.cvss-val.t{color:var(--c-teal)}.cvss-val.a{color:var(--c-amber)}
+.cvss-label{font-family:var(--f-mono);font-size:8.5px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);margin-top:4px}
+.impact-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);border-bottom:1px solid var(--paper2)}
+.impact-cell{padding:18px 22px;border-right:1px solid var(--paper2)}.impact-cell:last-child{border-right:none}
+.ic-lbl{font-family:var(--f-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.ic-val{font-size:14.5px;font-weight:600;line-height:1.3}
+.ic-val.b{color:var(--c-blue)}.ic-val.t{color:var(--c-teal)}.ic-val.g{color:var(--c-green)}.ic-val.a{color:var(--c-amber)}.ic-val.r{color:var(--c-red)}
+.plain-summary{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.plain-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:10px}
+.plain-body{font-size:16px;color:var(--ink2);line-height:1.8;max-width:720px}
+.plain-body strong{color:var(--ink);font-weight:600}
+.plain-body code{font-family:var(--f-mono);font-size:13px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.diag-area{padding:28px 36px;border-bottom:1px solid var(--paper2)}
+.diag-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:8px}
+.diag-caption{font-size:14px;color:var(--ink4);margin-bottom:18px;line-height:1.65;font-style:italic}
+.flow-wrap{background:var(--paper);border:1px solid var(--paper2)}
+.flow-canvas{width:100%;display:block}
+.code-section{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.code-section.full{grid-template-columns:1fr}
+.code-col-side{padding:24px 28px;border-right:1px solid var(--paper2)}.code-col-side:last-child{border-right:none}
+.code-col-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.code-col-filepath{font-family:var(--f-mono);font-size:10.5px;color:var(--ink3);margin-bottom:10px;letter-spacing:0}
+.code-block-label{font-family:var(--f-mono);font-size:9.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px;margin-top:16px}
+.code-block-label:first-of-type{margin-top:0}
+.code-col-verdict{font-family:var(--f-mono);font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:5px}
+.code-col-verdict.note{color:var(--c-blue)}.code-col-verdict.bad{color:var(--c-red)}.code-col-verdict.good{color:var(--c-green)}
+.code-col-note{font-size:14px;color:var(--ink3);line-height:1.75;margin-top:14px;padding-top:14px;border-top:1px solid var(--paper2)}
+.code-col-note strong{color:var(--ink2);font-weight:600}
+.code-col-note code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.code-wrap{overflow:hidden;border:1px solid var(--rule)}
+pre{padding:16px 18px;overflow-x:auto;font-family:var(--f-mono);font-size:11px;line-height:1.85;color:#ddd9d0;background:#1a1f2e}
+pre .kw{color:#e07878}pre .fn{color:#79b5d4}pre .str{color:#99c5a0}pre .cmt{color:#4a5568;font-style:italic}
+pre .hl-b{background:rgba(30,64,175,.18);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-blue)}
+pre .hl-g{background:rgba(22,101,52,.10);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-green)}
+pre .hl-a{background:rgba(160,85,10,.14);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-amber)}
+pre .hl-t{background:rgba(15,118,110,.12);display:block;margin:0 -18px;padding:0 18px;border-left:2px solid var(--c-teal)}
+.two-context{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--paper2)}
+.ctx-col{padding:24px 36px;border-right:1px solid var(--paper2)}.ctx-col:last-child{border-right:none}
+.ctx-kicker{font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600;margin-bottom:10px}
+.ctx-kicker.b{color:var(--c-blue)}.ctx-kicker.t{color:var(--c-teal)}.ctx-kicker.a{color:var(--c-amber)}
+.ctx-body{font-size:15px;color:var(--ink2);line-height:1.75}
+.ctx-body code{font-family:var(--f-mono);font-size:11.5px;background:var(--paper2);padding:1px 6px}
+.remed-wrap{background:var(--white);border:1px solid var(--rule);overflow:hidden}
+.remed-table{width:100%;border-collapse:collapse}
+.remed-table th{text-align:left;padding:11px 18px;font-family:var(--f-mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink4);background:var(--paper2);border-bottom:1px solid var(--rule);font-weight:400}
+.remed-table td{padding:15px 18px;border-bottom:1px solid var(--paper2);font-size:14px;vertical-align:top;line-height:1.6}
+.remed-table tr:last-child td{border:none}
+.remed-table code{font-family:var(--f-mono);font-size:11px;background:var(--paper2);padding:1px 6px;color:var(--ink2)}
+.type-pill{font-family:var(--f-mono);font-size:10px;font-weight:700}
+.type-pill.b{color:var(--c-blue)}.type-pill.t{color:var(--c-teal)}.type-pill.g{color:var(--c-green)}.type-pill.a{color:var(--c-amber)}
+.effort-dots{display:flex;gap:4px;margin-top:3px}
+.ed{width:7px;height:7px;background:var(--paper2)}.ed.on{background:var(--c-blue)}
+.doc-footer{border-top:1px solid var(--rule);margin-top:72px;padding:24px 0 56px}
+.doc-footer-inner{display:flex;justify-content:space-between;align-items:center}
+.doc-footer-left,.doc-footer-right{font-family:var(--f-mono);font-size:9.5px;color:var(--ink4);letter-spacing:.5px;line-height:2}
+.doc-footer-right{text-align:right}
+@media(max-width:900px){
+  .page,.cover{padding:0 28px}
+  .summary-grid,.code-section,.two-context{grid-template-columns:1fr}
+  .code-col-side,.ctx-col{border-right:none;border-bottom:1px solid var(--paper2)}
+}
+</style>
+</head>
+<body>
+<div class="main">
+
+<div class="cover">
+  <div class="cover-eyebrow">Python 3.7.0 &nbsp;·&nbsp; Code Explainer &nbsp;·&nbsp; Chapter 2</div>
+  <div class="cover-rule"></div>
+  <div class="cover-title">Using the Python<br>Interpreter</div>
+  <div class="cover-subtitle">Technical Report</div>
+  <div class="cover-desc">A detailed-level breakdown covering how to start Python, how to feed it instructions, and how the computer reads your code files. This report explains the globality of the interpreter and provides line-by-line analysis without assuming prior knowledge.</div>
+  <div class="cover-scorecard">
+    <div class="score-cell"><div class="score-val">3</div><div class="score-lbl">Concepts</div></div>
+    <div class="score-cell"><div class="score-val">Python</div><div class="score-lbl">Language</div></div>
+    <div class="score-cell"><div class="score-val">Beginner</div><div class="score-lbl">Complexity</div></div>
+    <div class="score-cell"><div class="score-val">12 min</div><div class="score-lbl">Est. Read</div></div>
+  </div>
+  <div class="cover-files">
+    <span>command_line.sh</span>
+    <span>interactive_prompt.py</span>
+    <span>script.py</span>
+  </div>
+</div>
+
+<div class="page">
+
+<div class="section-block" id="s00">
+  <div class="sec-label">
+    <div class="sec-num">00</div>
+    <div class="sec-text">
+      <h2>Overview</h2>
+      <p>How the operating system communicates with the Python language.</p>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="sum-card">
+      <div class="sum-card-label">What this report covers</div>
+      <ul class="concept-list">
+        <li class="ci"><span class="ci-num">01</span><div><strong>Interactive Mode.</strong> Starting the Python interpreter in your terminal so you can type and execute commands one line at a time.</div></li>
+        <li class="ci"><span class="ci-num">02</span><div><strong>Argument Passing.</strong> Giving external data to your script when you first launch it from the terminal.</div></li>
+        <li class="ci"><span class="ci-num">03</span><div><strong>Source Code Encoding.</strong> Instructing the computer on how to correctly read the specific text characters written in your Python file.</div></li>
+      </ul>
+    </div>
+    <div class="sum-card">
+      <div class="sum-card-label">Key components at a glance</div>
+      <ul class="finding-list">
+        <li class="finding-item"><div class="fi-tag b">Interpreter</div><div class="fi-rule"></div><div>The core computer program that reads the Python language, translates it into machine instructions, and executes them.</div></li>
+        <li class="finding-item"><div class="fi-tag t">Terminal</div><div class="fi-rule"></div><div>A text-based window where you type commands directly to your computer's operating system. Also called a shell or command prompt.</div></li>
+        <li class="finding-item"><div class="fi-tag g">Argument</div><div class="fi-rule"></div><div>An extra piece of data you type next to a command to change how that command behaves.</div></li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:24px">
+    <div class="diag-area" style="background:var(--white);border:1px solid var(--rule)">
+      <div class="diag-kicker">Architecture overview</div>
+      <div class="diag-caption">The flow of information from your keyboard, through the terminal, into the Python interpreter.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow0" height="152"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s01">
+  <div class="sec-label">
+    <div class="sec-num">01</div>
+    <div class="sec-text">
+      <h2>Invoking the Interpreter</h2>
+      <p>Starting Python and typing commands directly</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe concept"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-001 · EXECUTION · INTERACTIVE-MODE</div>
+      <div class="vh-title">Launch the Python interpreter to execute code immediately.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag b">Core</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Interpreter</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Terminal</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val b">Beginner</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Environment</div><div class="ic-val b">Terminal / Shell</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Execution Type</div><div class="ic-val t">Line-by-line</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Primary Prompt</div><div class="ic-val g">&gt;&gt;&gt;</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Secondary Prompt</div><div class="ic-val a">...</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">What this does</div>
+      <div class="plain-body">
+        You can run the Python interpreter directly from your computer terminal. The interpreter is the program that reads and executes Python code. When you start the interpreter without giving it a specific file to run, it opens in interactive mode. This mode waits for you to type a line of code, runs that code immediately, and shows the result. It uses a primary prompt to show it is ready for a new command. It uses a secondary prompt when a command requires multiple lines to finish.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Interactive Mode Flow</div>
+      <div class="diag-caption">The interpreter waits for input, processes it, and returns a new prompt.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow1" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Terminal Invocation</div>
+        <div class="code-col-filepath">Unix Shell or Windows Command Prompt</div>
+        <div class="code-col-verdict note"><i class="fa-solid fa-circle-info"></i>Single-line execution</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">$ python3.7</span>
+Python 3.7.0 (default, Sep 16 2015, 09:25:04)
+Type "help", "copyright", "credits" or "license" for more information.
+<span class="hl-g">>>> </span><span class="str">print</span>(<span class="str">"Hello"</span>)
+Hello
+<span class="hl-t">>>> </span>quit()</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In the terminal window, the command <code>python3.7</code> tells the operating system to find the Python interpreter program and start it. The operating system uses a predefined list of folders called a search path to locate this program.<br><br>
+          Once Python starts, it prints a welcome message containing version and system information.<br><br>
+          The <code>&gt;&gt;&gt;</code> symbols form the primary prompt. This prompt indicates that the interpreter is currently in interactive mode and is waiting for you to type a complete Python command.<br><br>
+          The user types <code>print("Hello")</code>. The interpreter evaluates this text, executes the print instruction, outputs the word "Hello" to the screen, and generates a new primary prompt.<br><br>
+          The command <code>quit()</code> instructs the interpreter to shut down entirely and return control back to the computer's standard terminal. You can also press a special key combination (Control-D on Unix, Control-Z on Windows) to send an end-of-file signal, which achieves the exact same shutdown process.
+        </div>
+      </div>
+      <div class="code-col-side">
+        <div class="code-col-kicker">Multi-line statements</div>
+        <div class="code-col-filepath">Interactive Python Prompt</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Continuation lines</div>
+        <div class="code-wrap"><pre>
+>>> the_world_is_flat = True
+<span class="hl-b">>>> if the_world_is_flat:</span>
+<span class="hl-g">...     print("Be careful not to fall off!")</span>
+<span class="hl-a">...</span>
+Be careful not to fall off!</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          The user assigns the value True to a variable named <code>the_world_is_flat</code> at the primary prompt.<br><br>
+          Next, the user types an <code>if</code> statement. An <code>if</code> statement tests a condition to decide whether to run the code that follows it. Because the statement ends with a colon, the interpreter detects that the command is incomplete. It expects a block of code to follow.<br><br>
+          Instead of the primary prompt, the interpreter displays the secondary prompt, which consists of three dots: <code>...</code>. This indicates that you are now typing continuation lines for a multi-line construct.<br><br>
+          The user types empty spaces (indentation) followed by the print command. Python requires indentation to group related statements together.<br><br>
+          To tell the interpreter that the multi-line construct is finished, the user must submit a completely blank line at the final secondary prompt. Once the blank line is received, the interpreter executes the entire block of code, prints the output, and returns to the primary prompt.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s02">
+  <div class="sec-label">
+    <div class="sec-num">02</div>
+    <div class="sec-text">
+      <h2>Argument Passing</h2>
+      <p>Sending external data to your scripts</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe pattern"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-002 · DATA INPUT · SYSTEM MODULE</div>
+      <div class="vh-title">Retrieve data typed next to the filename in the terminal.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag g">Best Practice</span><span class="vtag-sep">/</span>
+          <span class="vtag n">sys</span><span class="vtag-sep">/</span>
+          <span class="vtag n">argv</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Intermediate</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Module Required</div><div class="ic-val b">sys</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Data Structure</div><div class="ic-val t">List (Array)</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Data Format</div><div class="ic-val g">Strings (Text)</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Index Zero</div><div class="ic-val a">The Script Name</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">What this does</div>
+      <div class="plain-body">
+        When you run a Python script from your terminal, you often want to give it extra data to work with. These extra pieces of data are called arguments. Python collects the script name and all these arguments, turns them into text strings, and stores them in an ordered collection called a list. You access this list through the system module, which is a built-in collection of tools for interacting with the Python environment.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">Argument Parsing Flow</div>
+      <div class="diag-caption">The terminal text is split by spaces and passed into the Python script as a list.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow2" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">Accessing Arguments</div>
+        <div class="code-col-filepath">Terminal & script.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Reading sys.argv</div>
+        <div class="code-wrap"><pre>
+<span class="cmt"># In your computer terminal, you type this command:</span>
+<span class="hl-a">$ python3.7 script.py one two three</span>
+
+<span class="cmt"># Inside script.py, you write this code:</span>
+<span class="hl-b">import sys</span>
+<span class="hl-g">print(sys.argv)</span>
+print(sys.argv[0])
+print(sys.argv[1])</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          In the terminal, you run the python interpreter, supply a file named <code>script.py</code>, and add three separate words: <code>one</code>, <code>two</code>, and <code>three</code>. The operating system gathers all of this text.<br><br>
+          Inside the Python file, the command <code>import sys</code> loads the built-in system module. A module is a file containing pre-written Python code. The <code>sys</code> module provides variables and functions that interact directly with the interpreter itself.<br><br>
+          The <code>print(sys.argv)</code> command accesses the <code>argv</code> variable stored inside the <code>sys</code> module. The name stands for "argument vector". The interpreter automatically populates this variable with a list of text strings representing the original terminal command. The output will look like this: <code>['script.py', 'one', 'two', 'three']</code>.<br><br>
+          The command <code>print(sys.argv[0])</code> asks for the very first item in the list. In programming, lists are numbered starting from zero. The item at position zero is always the name of the script being executed. In this case, it prints <code>script.py</code>.<br><br>
+          The command <code>print(sys.argv[1])</code> asks for the second item in the list, which corresponds to the first actual argument you typed after the file name. It prints the word <code>one</code>. If no arguments are given in the terminal, asking for position one will cause the program to crash.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s03">
+  <div class="sec-label">
+    <div class="sec-num">03</div>
+    <div class="sec-text">
+      <h2>Source Code Encoding</h2>
+      <p>Defining text formats and execution rules</p>
+    </div>
+  </div>
+  <div class="vuln">
+    <div class="vuln-stripe advanced"></div>
+    <div class="vuln-head">
+      <div class="vh-id">CONCEPT-003 · ENVIRONMENT · ENCODING</div>
+      <div class="vh-title">Declare how the characters in your file should be read.</div>
+      <div class="vh-row">
+        <div class="vh-meta">
+          <span class="vtag t">Advanced</span><span class="vtag-sep">/</span>
+          <span class="vtag n">UTF-8</span><span class="vtag-sep">/</span>
+          <span class="vtag n">Shebang</span>
+        </div>
+        <div class="cvss-box"><div class="cvss-val t">Advanced</div><div class="cvss-label">Complexity</div></div>
+      </div>
+    </div>
+
+    <div class="impact-strip">
+      <div class="impact-cell"><div class="ic-lbl">Default Format</div><div class="ic-val b">UTF-8</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Declaration Rule</div><div class="ic-val t">Line 1 or 2</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Marker</div><div class="ic-val g"># -*-</div></div>
+      <div class="impact-cell"><div class="ic-lbl">Unix Shebang</div><div class="ic-val a">#!/usr/bin/env</div></div>
+    </div>
+
+    <div class="plain-summary">
+      <div class="plain-kicker">What this does</div>
+      <div class="plain-body">
+        Python needs to know exactly how the text in your code file is saved. This text format is called encoding. By default, Python expects a format called UTF-8, which supports most characters across different human languages. If you need a different format, you must declare it at the very top of your file using a special comment. On Unix systems, you can also add a special first line to tell the operating system exactly where to find the Python interpreter program, allowing the file to run like a standalone application.
+      </div>
+    </div>
+
+    <div class="diag-area">
+      <div class="diag-kicker">File Execution Setup</div>
+      <div class="diag-caption">The operating system reads the shebang, then Python reads the encoding comment.</div>
+      <div class="flow-wrap"><canvas class="flow-canvas" id="flow3" height="152"></canvas></div>
+    </div>
+
+    <div class="code-section full">
+      <div class="code-col-side">
+        <div class="code-col-kicker">File Headers</div>
+        <div class="code-col-filepath">script.py</div>
+        <div class="code-col-verdict good"><i class="fa-solid fa-circle-check"></i>Custom environment configuration</div>
+        <div class="code-wrap"><pre>
+<span class="hl-b">#!/usr/bin/env python3</span>
+<span class="hl-g"># -*- coding: cp1252 -*-</span>
+
+print("Running with custom encoding.")</pre></div>
+        <div class="code-col-note">
+          <strong>Line-by-line breakdown:</strong><br><br>
+          The first line begins with <code>#!</code>, which is known as a shebang. This line is entirely ignored by Python on Windows systems. However, on Unix systems, the operating system reads this line before anything else. The path <code>/usr/bin/env python3</code> tells the operating system to search the computer's environment for the Python 3 program and use it to execute the rest of the file. This allows you to run the file directly in the terminal by typing <code>./script.py</code> instead of typing out <code>python3 script.py</code>.<br><br>
+          The second line is a special comment. In Python, the hash symbol <code>#</code> indicates a comment, which is text intended for humans that the interpreter normally ignores. However, because this specific comment includes the pattern <code>-*- coding:</code>, Python intercepts it. <br><br>
+          The word <code>cp1252</code> specifies a different text encoding format commonly used on older Windows machines. By placing this on the first line (or the second line if a shebang is present), you guarantee that Python translates the bytes in the file correctly before attempting to read the code. If you use special characters in your code but save the file in an unexpected encoding, Python will crash with an error. By default, you do not need this line if you use modern UTF-8 encoding.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="doc-divider"></div>
+
+<div class="section-block" id="s_last" style="padding-bottom:0">
+  <div class="sec-label">
+    <div class="sec-num">0N</div>
+    <div class="sec-text">
+      <h2>Quick Reference</h2>
+      <p>One row per concept. The key thing to remember for each one.</p>
+    </div>
+  </div>
+  <div class="remed-wrap">
+    <table class="remed-table">
+      <thead><tr><th>Concept</th><th>Type</th><th>Where it lives</th><th>Key rule</th><th>Complexity</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:600">Interactive Mode</td>
+          <td><span class="type-pill b">Core</span></td>
+          <td><code>Terminal</code></td>
+          <td>Typing python3.7 starts a live session where code executes line-by-line via the primary prompt.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">sys.argv</td>
+          <td><span class="type-pill g">Pattern</span></td>
+          <td><code>sys module</code></td>
+          <td>Extra words typed in the terminal command are gathered into a list, starting with the script name at index zero.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed"></div></div></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">File Encoding</td>
+          <td><span class="type-pill t">Advanced</span></td>
+          <td><code>File Header</code></td>
+          <td>A special comment on line one or two dictates how Python reads text characters, overriding the UTF-8 default.</td>
+          <td><div class="effort-dots"><div class="ed on"></div><div class="ed on"></div><div class="ed on"></div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="doc-footer">
+  <div class="doc-footer-inner">
+    <div class="doc-footer-left">
+      <div>Using the Python Interpreter</div>
+      <div>3 concepts · Chapter 2</div>
+    </div>
+    <div class="doc-footer-right">
+      <div>Source: Python 3.7.0 Official Tutorial</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+</div><!-- /main -->
+
+<script>
+const FA={
+  user:'\uf007',lock:'\uf023',unlock:'\uf3c1',key:'\uf084',
+  cog:'\uf013',code:'\uf121',db:'\uf1c0',server:'\uf233',
+  fileCode:'\uf1c9',circleCheck:'\uf058',circleX:'\uf057',
+  lightbulb:'\uf0eb',filter:'\uf0b0',link:'\uf0c1',
+  shieldCheck:'\uf132',layerGroup:'\uf5fd',cubes:'\uf1b3',
+  cube:'\uf1b2',plug:'\uf1e6',terminal:'\uf120',
+  doorOpen:'\uf52b',exchange:'\uf0ec',memory:'\uf538'
+};
+
+function drawFlow(id, steps, accentColor) {
+  const cv = document.getElementById(id);
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.parentElement.clientWidth;
+  const H = 152;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const n = steps.length, cw = W / n;
+  const bw = Math.min(cw * 0.76, 162), bh = 60;
+  const by = (H - bh) / 2, my = H / 2;
+
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = cw*i+cw/2+bw/2, x2 = cw*(i+1)+cw/2-bw/2;
+    ctx.beginPath(); ctx.moveTo(x1,my); ctx.lineTo(x2,my);
+    ctx.strokeStyle=accentColor; ctx.lineWidth=1;
+    ctx.globalAlpha=0.25; ctx.setLineDash([3,5]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    ctx.beginPath(); ctx.moveTo(x2,my);
+    ctx.lineTo(x2-7,my-4.5); ctx.lineTo(x2-7,my+4.5);
+    ctx.closePath(); ctx.fillStyle=accentColor;
+    ctx.globalAlpha=0.4; ctx.fill(); ctx.globalAlpha=1;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const cx = cw*i+cw/2, x = cx-bw/2;
+    ctx.shadowColor='rgba(0,0,0,0.05)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(x,by,bw,bh);
+    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+    ctx.strokeStyle=steps[i].alert?accentColor:'#d8d4cb';
+    ctx.lineWidth=steps[i].alert?1.5:1; ctx.strokeRect(x,by,bw,bh);
+    if (steps[i].alert) {
+      ctx.beginPath(); ctx.moveTo(x+1.5,by+6); ctx.lineTo(x+1.5,by+bh-6);
+      ctx.strokeStyle=accentColor; ctx.lineWidth=2.5;
+      ctx.lineCap='round'; ctx.stroke(); ctx.lineCap='butt';
+    }
+    ctx.fillStyle=steps[i].alert?accentColor:'#eeece7';
+    ctx.fillRect(x+8,by+7,14,13);
+    ctx.font='500 8px JetBrains Mono,monospace';
+    ctx.fillStyle=steps[i].alert?'#fff':'#9ca3af';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(i+1,x+15,by+13.5);
+    ctx.font='900 14px "Font Awesome 6 Free"';
+    ctx.fillStyle=steps[i].alert?accentColor:'#aaa';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(steps[i].icon,cx,by+24);
+    ctx.font=(steps[i].alert?'600':'400')+' 11px Outfit,sans-serif';
+    ctx.fillStyle=steps[i].alert?accentColor:'#374151';
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    const maxW=bw-14, words=steps[i].label.split(' ');
+    let line='', ly=by+37;
+    words.forEach(w => {
+      const test=line+w+' ';
+      if (ctx.measureText(test).width>maxW && line) {
+        ctx.fillText(line.trim(),cx,ly); line=w+' '; ly+=12;
+      } else line=test;
+    });
+    if (line.trim()) ctx.fillText(line.trim(),cx,ly);
+  }
+}
+
+const BLUE='#1e40af', TEAL='#0f766e', GREEN='#166534', AMBER='#a0550a';
+const diagDefs = {
+  flow0: { color: BLUE, steps: [
+    { icon: FA.user, label: 'User Types' },
+    { icon: FA.terminal, label: 'Terminal OS' },
+    { icon: FA.cog, label: 'Python Interpreter', alert: true }
+  ]},
+  flow1: { color: BLUE, steps: [
+    { icon: FA.terminal, label: 'Launch Python' },
+    { icon: FA.code, label: 'Enter Command' },
+    { icon: FA.cog, label: 'Execute Prompt', alert: true }
+  ]},
+  flow2: { color: GREEN, steps: [
+    { icon: FA.terminal, label: 'Command Arguments' },
+    { icon: FA.plug, label: 'System Module' },
+    { icon: FA.layerGroup, label: 'Create List', alert: true }
+  ]},
+  flow3: { color: TEAL, steps: [
+    { icon: FA.fileCode, label: 'Text File' },
+    { icon: FA.filter, label: 'Read Encoding Rule', alert: true },
+    { icon: FA.cog, label: 'Start Interpreter' }
+  ]}
+};
+
+function initFlows() {
+  Object.keys(diagDefs).forEach(id => {
+    const def = diagDefs[id];
+    drawFlow(id, def.steps, def.color);
+  });
+}
+window.addEventListener('load', initFlows);
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt=setTimeout(initFlows,120); });
+</script>
+</body>
+</html>
